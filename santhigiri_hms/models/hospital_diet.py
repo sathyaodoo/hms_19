@@ -47,7 +47,7 @@ class HospitalFoodSupply(models.Model):
         ('lunch', 'Lunch'),
         ('evening_snack', 'Evening Snack'),
         ('dinner', 'Dinner'),
-    ], string='Meal Type', required=True)
+    ], string='Meal Type')  # not required: Meal column removed from IP Food & Diet tab
     diet_plan_id = fields.Many2one('hospital.diet.plan', string='Diet Plan')
     additional_items = fields.Text(string='Additional Items Supplied')
     charge = fields.Monetary(string='Charge', currency_field='currency_id')

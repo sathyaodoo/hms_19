@@ -42,7 +42,9 @@
                     <group>
                         <group string="Patient Information">
                             <field name="patient_id"
-                                   placeholder="Select existing patient or type name below..."/>
+                                   placeholder="Select existing patient or type name below..."
+                                   domain="[('is_company', '=', False), ('patient_seq', 'not in', [False, 'New', 'Employee', 'User'])]"
+                                   context="{'form_view_ref': 'base_hospital_management.res_partner_view_form', 'list_view_ref': 'base_hospital_management.res_partner_view_tree', 'kanban_view_ref': 'base_hospital_management.res_partner_view_kanban', 'search_view_ref': 'base_hospital_management.res_partner_view_search', 'default_is_company': False}"/>
                             <field name="patient_name"/>
                             <field name="patient_phone" widget="phone"/>
                             <field name="patient_email" widget="email"/>

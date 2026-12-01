@@ -45,6 +45,35 @@ class HospitalInpatient(models.Model):
     ot_charge = fields.Monetary(string='OT / Surgical Charges', currency_field='currency_id')
     ward_round_ids = fields.One2many('hospital.intern.ward.round', 'inpatient_id',
                                       string='Ward Round Logs')
+
+    # ── IP Case Sheet Tables (Presenting Complaints, Medical History, Treatment History) ──
+    ip_complaint_ids = fields.One2many('hospital.ip.complaint', 'inpatient_id',
+                                       string='Presenting Complaints', copy=True)
+    ip_history_ids = fields.One2many('hospital.ip.history', 'inpatient_id',
+                                     string='Medical History', copy=True)
+    ip_treatment_history_ids = fields.One2many('hospital.ip.treatment.history', 'inpatient_id',
+                                               string='Treatment History', copy=True)
+
+    # ── IP Case Sheet: General Examinations (table with Add a line) ──
+    ip_general_exam_ids = fields.One2many('hospital.ip.general.exam', 'inpatient_id',
+                                          string='General Examinations', copy=True)
+
+    # ── IP Case Sheet: Roga Rogi Pareeksha, Systemic Exam, Investigation, Provisional Diagnosis ──
+    ip_roga_rogi_ids = fields.One2many('hospital.ip.roga.rogi', 'inpatient_id',
+                                       string='Roga Rogi Pareeksha', copy=True)
+    ip_systemic_exam_ids = fields.One2many('hospital.ip.systemic.exam', 'inpatient_id',
+                                           string='Systemic Examinations', copy=True)
+    ip_investigation_ids = fields.One2many('hospital.ip.investigation', 'inpatient_id',
+                                           string='Investigation', copy=True)
+    ip_diagnosis_ids = fields.One2many('hospital.ip.diagnosis', 'inpatient_id',
+                                       string='Provisional Diagnosis', copy=True)
+
+    # ── IP Case Sheet: Discharge Medicine, Advices, Condition on Discharge ──
+    ip_discharge_medicine_ids = fields.One2many('hospital.ip.discharge.medicine', 'inpatient_id',
+                                                string='Discharge Medicine', copy=True)
+    ip_advice_ids = fields.One2many('hospital.ip.advice', 'inpatient_id',
+                                    string='Advices', copy=True)
+    ip_condition_on_discharge = fields.Text(string='Condition on Discharge')
     observer_intern_ids = fields.Many2many(
         'hospital.intern',
         'inpatient_observer_intern_rel',
@@ -617,3 +646,134 @@ class HospitalRoomTransfer(models.Model):
             # Update IP room → triggers write() → updates room states
             rec.inpatient_id.sudo().write({'room_id': rec.to_room_id.id})
             rec.state = 'done'
+
+
+class HospitalIPComplaint(models.Model):
+    _name = 'hospital.ip.complaint'
+    _description = 'IP Presenting Complaint'
+    _order = 'sequence, id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    sequence = fields.Integer(string='Sr.No.', default=1)
+    name = fields.Char(string='Complaint', required=True)
+    notes = fields.Char(string='Notes / Duration')
+
+
+class HospitalIPHistory(models.Model):
+    _name = 'hospital.ip.history'
+    _description = 'IP Medical History'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    name = fields.Text(string='Medical History', required=True)
+    notes = fields.Char(string='Notes')
+
+
+class HospitalIPTreatmentHistory(models.Model):
+    _name = 'hospital.ip.treatment.history'
+    _description = 'IP Treatment History'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    name = fields.Text(string='Treatment History', required=True)
+    notes = fields.Char(string='Notes')
+
+
+class HospitalIPRogaRogi(models.Model):
+    _name = 'hospital.ip.roga.rogi'
+    _description = 'IP Roga Rogi Pareeksha'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    roga_pareeksha = fields.Text(string='Roga Pareeksha')
+    rogi_pareeksha = fields.Text(string='Rogi Pareeksha')
+
+
+class HospitalIPSystemicExam(models.Model):
+    _name = 'hospital.ip.systemic.exam'
+    _description = 'IP Systemic Examination'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    name = fields.Char(string='System', required=True)
+    notes = fields.Text(string='Notes')
+
+
+class HospitalIPInvestigation(models.Model):
+    _name = 'hospital.ip.investigation'
+    _description = 'IP Investigation'
+    _order = 'date desc, id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    date = fields.Date(string='Date', default=fields.Date.context_today)
+    name = fields.Char(string='Investigation', required=True)
+    notes = fields.Text(string='Notes')
+    impressions = fields.Text(string='Impressions')
+    lab_report = fields.Binary(string='Lab Report', attachment=True)
+    lab_report_filename = fields.Char(string='Lab Report File Name')
+
+
+class HospitalIPDiagnosis(models.Model):
+    _name = 'hospital.ip.diagnosis'
+    _description = 'IP Provisional Diagnosis'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    name = fields.Char(string='Diagnosis', required=True)
+    notes = fields.Char(string='Notes')
+
+
+class HospitalIPGeneralExam(models.Model):
+    _name = 'hospital.ip.general.exam'
+    _description = 'IP General Examination'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    height = fields.Char(string='Height')
+    weight = fields.Char(string='Weight')
+    build = fields.Char(string='Build')
+    bp = fields.Char(string='BP')
+    pulse = fields.Char(string='Pulse')
+    temperature = fields.Char(string='Temperature')
+    bowel = fields.Char(string='Bowel')
+    appetite = fields.Char(string='Appetite')
+    micturition = fields.Char(string='Micturition')
+    sleep = fields.Char(string='Sleep')
+    menstruation = fields.Char(string='Menstruation')
+    addictions = fields.Char(string='Addictions')
+
+
+class HospitalIPDischargeMedicine(models.Model):
+    _name = 'hospital.ip.discharge.medicine'
+    _description = 'IP Discharge Medicine'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    name = fields.Char(string='Medicine / Dosage', required=True)
+    timing = fields.Char(string='Timing')
+    food_timing = fields.Selection([
+        ('before', 'Before Food'),
+        ('after', 'After Food'),
+    ], string='Before Food / After Food')
+    no_of_days = fields.Integer(string='No. of Days')
+    notes = fields.Char(string='Notes')
+
+
+class HospitalIPAdvice(models.Model):
+    _name = 'hospital.ip.advice'
+    _description = 'IP Advice'
+    _order = 'id'
+
+    inpatient_id = fields.Many2one('hospital.inpatient', string='Inpatient',
+                                   ondelete='cascade', index=True)
+    name = fields.Text(string='Advice', required=True)
+    notes = fields.Char(string='Notes')
