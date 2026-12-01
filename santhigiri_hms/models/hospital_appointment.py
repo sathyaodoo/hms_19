@@ -25,7 +25,11 @@ class HospitalAppointment(models.Model):
     patient_id = fields.Many2one(
         'res.partner',
         string='Patient',
-        domain="[('patient_seq', 'not in', ['Employee', 'User'])]",
+        # Only patients registered through Registration / Reception
+        # (same filter as base_hospital_management.res_partner_action),
+        # never plain contacts / companies / employees / users.
+        domain="[('is_company', '=', False), "
+               "('patient_seq', 'not in', [False, 'New', 'Employee', 'User'])]",
         tracking=True,
         help='Select existing patient. For new patients, enter Name and Phone below.',
     )

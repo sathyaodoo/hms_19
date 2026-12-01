@@ -84,7 +84,164 @@
 
             <!-- 6. New tabs after Nursing Plan -->
             <xpath expr="//page[@name='Nursing Plan']" position="after">
-                <page string="Treatment Plan (Procedures)" name="treatment_plan">
+                <page string="Case Sheet" name="treatment_plan">
+                    <!-- 1. Presenting Complaints -->
+                    <div class="d-flex align-items-center mb-2 pt-3" style="min-height: 40px; overflow: visible;">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible; padding-top: 6px; padding-bottom: 6px;">
+                            <i class="fa fa-stethoscope me-2"/>PRESENTING COMPLAINTS
+                        </h5>
+                    </div>
+                    <field name="ip_complaint_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="sequence" string="Sr.No." widget="handle"/>
+                            <field name="name" string="Complaint" placeholder="e.g. C/O unilateral headache on left side of the head..."/>
+                            <field name="notes" string="Notes / Duration" placeholder="e.g. Since 6 months..."/>
+                        </list>
+                    </field>
+
+                    <!-- 2. Medical History -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-history me-2"/>MEDICAL HISTORY
+                        </h5>
+                    </div>
+                    <field name="ip_history_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="name" string="Medical History" placeholder="e.g. Apparently normal before 6 months, DM, HTN..."/>
+                            <field name="notes" string="Notes" placeholder="e.g. Since 2 years, well-controlled..."/>
+                        </list>
+                    </field>
+
+                    <!-- 3. Treatment History -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-medkit me-2"/>TREATMENT HISTORY
+                        </h5>
+                    </div>
+                    <field name="ip_treatment_history_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="name" string="Treatment History" placeholder="e.g. Took allopathic medication for 3 months..."/>
+                            <field name="notes" string="Notes" placeholder="e.g. No relief, discontinued..."/>
+                        </list>
+                    </field>
+
+                    <!-- 4. General Examinations -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-heartbeat me-2"/>GENERAL EXAMINATIONS
+                        </h5>
+                    </div>
+                    <field name="ip_general_exam_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="height" string="Height" placeholder="158cm"/>
+                            <field name="weight" string="Weight" placeholder="68kg"/>
+                            <field name="build" string="Build" placeholder="Moderate"/>
+                            <field name="bp" string="BP" placeholder="130/80mmHg"/>
+                            <field name="pulse" string="Pulse" placeholder="72 bpm"/>
+                            <field name="temperature" string="Temperature" placeholder="98F"/>
+                            <field name="bowel" string="Bowel" placeholder="Normal"/>
+                            <field name="appetite" string="Appetite" placeholder="Good"/>
+                            <field name="micturition" string="Micturition" placeholder="4-5 times/day"/>
+                            <field name="sleep" string="Sleep" placeholder="Disturbed"/>
+                            <field name="menstruation" string="Menstruation" placeholder="Not applicable"/>
+                            <field name="addictions" string="Addictions" placeholder="Nil"/>
+                        </list>
+                    </field>
+
+                    <!-- 5. Roga Rogi Pareeksha -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-search me-2"/>ROGA ROGI PAREEKSHA
+                        </h5>
+                    </div>
+                    <field name="ip_roga_rogi_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="roga_pareeksha" string="Roga Pareeksha" placeholder="e.g. Nidana, Poorvaroopa, Roopa..."/>
+                            <field name="rogi_pareeksha" string="Rogi Pareeksha" placeholder="e.g. Prakriti, Sara, Satva, Nadi..."/>
+                        </list>
+                    </field>
+
+                    <!-- 6. Systemic Examinations -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-user-md me-2"/>SYSTEMIC EXAMINATIONS
+                        </h5>
+                    </div>
+                    <field name="ip_systemic_exam_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="name" string="System" placeholder="e.g. CNS, CVS, RS, GIT, Musculoskeletal..."/>
+                            <field name="notes" string="Notes" placeholder="e.g. NAD, Conscious and oriented..."/>
+                        </list>
+                    </field>
+
+                    <!-- 7. Investigation -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-flask me-2"/>INVESTIGATION
+                        </h5>
+                    </div>
+                    <field name="ip_investigation_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="date" string="Date"/>
+                            <field name="name" string="Investigation" placeholder="e.g. CBC, ESR, X-Ray..."/>
+                            <field name="notes" string="Notes"/>
+                            <field name="impressions" string="Impressions"/>
+                            <field name="lab_report_filename" column_invisible="1"/>
+                            <field name="lab_report" string="Lab Report" widget="binary" filename="lab_report_filename"/>
+                        </list>
+                    </field>
+
+                    <!-- 8. Provisional Diagnosis -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-medkit me-2"/>PROVISIONAL DIAGNOSIS
+                        </h5>
+                    </div>
+                    <field name="ip_diagnosis_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="name" string="Diagnosis" placeholder="e.g. Shirashoola..."/>
+                            <field name="notes" string="Notes"/>
+                        </list>
+                    </field>
+
+                    <!-- 9. Discharge Medicine -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-medkit me-2"/>DISCHARGE MEDICINE
+                        </h5>
+                    </div>
+                    <field name="ip_discharge_medicine_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="name" string="Medicine / Dosage" placeholder="e.g. Pathyakshadhatryadi Kashayam 15ml..."/>
+                            <field name="timing" string="Timing" placeholder="e.g. 6 AM - 6 PM"/>
+                            <field name="food_timing" string="Before Food / After Food"/>
+                            <field name="no_of_days" string="No. of Days"/>
+                            <field name="notes" string="Notes"/>
+                        </list>
+                    </field>
+
+                    <!-- 10. Advices -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-comments me-2"/>ADVICES
+                        </h5>
+                    </div>
+                    <field name="ip_advice_ids" class="mb-4">
+                        <list editable="bottom">
+                            <field name="name" string="Advice" placeholder="e.g. Avoid exposure to sunlight, take adequate rest..."/>
+                            <field name="notes" string="Notes"/>
+                        </list>
+                    </field>
+
+                    <!-- 11. Condition on Discharge -->
+                    <div class="d-flex align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
+                            <i class="fa fa-sign-out me-2"/>CONDITION ON DISCHARGE
+                        </h5>
+                    </div>
+                    <field name="ip_condition_on_discharge" class="mb-4"
+                           placeholder="e.g. Patient's condition improved, headache reduced..."/>
+
                     <!-- Top header with link to full schedule -->
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="fw-bold text-primary m-0">
@@ -220,7 +377,6 @@
 
                 <page string="Food &amp; Diet" name="food_diet">
                     <group>
-                        <field name="diet_plan_id" string="Diet Plan"/>
                         <field name="food_charges_total" widget="monetary"
                                readonly="1" string="Total Food Charges"/>
                     </group>
@@ -228,7 +384,6 @@
                     <field name="food_supply_ids">
                         <list editable="bottom">
                             <field name="supply_date" string="Date"/>
-                            <field name="meal_type" string="Meal"/>
                             <field name="diet_plan_id" string="Diet Plan"/>
                             <field name="additional_items" string="Additional Items"/>
                             <field name="charge" widget="monetary" string="Charge"/>
