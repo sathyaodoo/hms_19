@@ -4,6 +4,11 @@ from odoo import fields, models
 class HospitalBed(models.Model):
     _inherit = 'hospital.bed'
 
+    _name_uniq = models.Constraint(
+        'unique (name, room_id)',
+        "This bed number already exists in this room!",
+    )
+
     state = fields.Selection(
         [('avail', 'Available'),
          ('reserve', 'Reserve'),
