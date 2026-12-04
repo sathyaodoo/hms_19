@@ -43,6 +43,24 @@ class PatientRoom(models.Model):
     last_cleaned_by = fields.Many2one('hr.employee', string='Last Cleaned By')
     last_cleaned_date = fields.Datetime(string='Last Cleaned On')
 
+    # Beds of this room (B1, B2) - selected as tags on the room form
+    bed_ids = fields.Many2many(
+        'hospital.bed', string='Beds',
+        compute='_compute_bed_ids', inverse='_inverse_bed_ids')
+
+    def _compute_bed_ids(self):
+        Bed = self.env['hospital.bed']
+        for room in self:
+            room.bed_ids = Bed.search([('room_id', '=', room.id)]) \
+                if room.id else Bed
+
+    def _inverse_bed_ids(self):
+        Bed = self.env['hospital.bed']
+        for room in self:
+            current = Bed.search([('room_id', '=', room.id)])
+            (current - room.bed_ids).write({'room_id': False})
+            (room.bed_ids - current).write({'room_id': room.id})
+
     def action_mark_clean_ready(self):
         """Housekeeping staff marks room as clean and available."""
         for rec in self:

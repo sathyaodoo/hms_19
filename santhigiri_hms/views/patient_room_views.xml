@@ -17,6 +17,13 @@
                         confirm="Mark this room as cleaned and available for new admissions?"/>
             </xpath>
 
+            <!-- Beds of this room as tags (B1, B2) -->
+            <xpath expr="//field[@name='floor_no']" position="after">
+                <field name="bed_ids" widget="many2many_tags"
+                       domain="[('room_id', 'in', [False, id])]"
+                       context="{'default_room_id': id}"/>
+            </xpath>
+
             <!-- Add housekeeping info after Facilities section -->
             <xpath expr="//field[@name='room_facilities_ids']" position="after">
                 <separator string="Housekeeping"/>
