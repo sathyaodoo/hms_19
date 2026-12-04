@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Runs on every install / upgrade; safe if records are missing -->
+    <function model="santhigiri.case.records.menu.setup" name="_sync_menus"/>
+</odoo>

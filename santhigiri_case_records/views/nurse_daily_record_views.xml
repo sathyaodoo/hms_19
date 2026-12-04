@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nurse_daily_record_form" model="ir.ui.view">
+        <field name="name">santhigiri.nurse.daily.record.form</field>
+        <field name="model">santhigiri.nurse.daily.record</field>
+        <field name="arch" type="xml">
+            <form string="Nurses Daily Record">
+                <header>
+                    <button name="%(action_report_nurse_daily_record)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                    <button name="action_sign_morning" type="object" string="Sign Morning"
+                            class="btn-secondary" icon="fa-sun-o"/>
+                    <button name="action_sign_evening" type="object" string="Sign Evening"
+                            class="btn-secondary" icon="fa-moon-o"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="ip_no"/>
+                            <field name="op_no"/>
+                            <field name="consultant_id"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="morning_datetime"/>
+                            <field name="morning_signed_by_id"/>
+                            <field name="evening_datetime"/>
+                            <field name="evening_signed_by_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Activities" name="activities">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="activity" width="260px"/>
+                                    <field name="doctor_id" width="200px" options="{'no_create': True}"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="xray" optional="show" invisible="activity not in ('radio_sent', 'radio_received')"/>
+                                    <field name="usg" optional="show" invisible="activity not in ('radio_sent', 'radio_received')"/>
+                                    <field name="ct" optional="show" invisible="activity not in ('radio_sent', 'radio_received')"/>
+                                    <field name="mri" optional="show" invisible="activity not in ('radio_sent', 'radio_received')"/>
+                                    <field name="morning"/>
+                                    <field name="evening"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_nurse_daily_record_list" model="ir.ui.view">
+        <field name="name">santhigiri.nurse.daily.record.list</field>
+        <field name="model">santhigiri.nurse.daily.record</field>
+        <field name="arch" type="xml">
+            <list string="Nurses Daily Record">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="ip_no"/>
+                <field name="consultant_id"/>
+                <field name="date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nurse_daily_record_search" model="ir.ui.view">
+        <field name="name">santhigiri.nurse.daily.record.search</field>
+        <field name="model">santhigiri.nurse.daily.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="inpatient_id"/>
+                <field name="consultant_id"/>
+                <field name="date"/>
+                <group>
+                    <filter name="group_patient" string="Patient" context="{'group_by': 'patient_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_nurse_daily_record" model="ir.actions.act_window">
+        <field name="name">Nurses Daily Record</field>
+        <field name="res_model">santhigiri.nurse.daily.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_nurse_daily_record_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the Nurses Daily Record of the day for an IP admission</p>
+        </field>
+    </record>
+</odoo>

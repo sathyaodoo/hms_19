@@ -271,10 +271,15 @@
     </record>
 
     <!-- Menu Items: Initial Assessments under Appointments menu -->
+    <menuitem id="menu_case_record_root"
+              name="Case Record"
+              parent="base_hospital_management.hospital_menu_root"
+              sequence="3"/>
+
     <menuitem id="menu_initial_assessment_root"
               name="Initial Assessments"
-              parent="base_hospital_management.hospital_menu_appointment"
-              sequence="4"/>
+              parent="menu_case_record_root"
+              sequence="1"/>
 
     <menuitem id="menu_op_initial_assessment"
               name="OP Initial Assessments"
