@@ -270,28 +270,4 @@
         </field>
     </record>
 
-    <!-- Menu Items: Initial Assessments under Appointments menu -->
-    <menuitem id="menu_initial_assessment_root"
-              name="Initial Assessments"
-              parent="base_hospital_management.hospital_menu_appointment"
-              sequence="4"/>
-
-    <menuitem id="menu_op_initial_assessment"
-              name="OP Initial Assessments"
-              parent="menu_initial_assessment_root"
-              action="action_op_initial_assessment"
-              sequence="1"/>
-
-    <menuitem id="menu_ip_initial_assessment"
-              name="IP Initial Assessments"
-              parent="menu_initial_assessment_root"
-              action="action_ip_initial_assessment"
-              sequence="2"/>
-
-    <menuitem id="menu_all_initial_assessment"
-              name="All Initial Assessments"
-              parent="menu_initial_assessment_root"
-              action="action_op_assessment"
-              sequence="3"/>
-
 </odoo>

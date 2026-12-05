@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_counselling_form" model="ir.ui.view">
+        <field name="name">santhigiri.counselling.form</field>
+        <field name="model">santhigiri.counselling</field>
+        <field name="arch" type="xml">
+            <form string="General &amp; Financial Counselling">
+                <header>
+                    <button name="%(action_report_counselling)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="ip_no"/>
+                            <field name="op_no"/>
+                            <field name="consultant_id"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="General Counselling" name="general">
+                            <field name="general_line_ids" context="{'default_section': 'general'}">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="section" column_invisible="1"/>
+                                    <field name="sequence" column_invisible="1"/>
+                                    <field name="topic" string="Activities" readonly="1" force_save="1"/>
+                                    <field name="details" optional="show"/>
+                                    <field name="done_by_id"/>
+                                    <field name="done_datetime"/>
+                                    <field name="received_by"/>
+                                    <field name="received_datetime"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Financial Counselling" name="financial">
+                            <field name="financial_line_ids" context="{'default_section': 'financial'}">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="section" column_invisible="1"/>
+                                    <field name="sequence" column_invisible="1"/>
+                                    <field name="topic" string="Financial Counselling" readonly="1" force_save="1"/>
+                                    <field name="details" optional="show"/>
+                                    <field name="done_by_id"/>
+                                    <field name="done_datetime"/>
+                                    <field name="received_by"/>
+                                    <field name="received_datetime"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Modifications (Financial)" name="modification">
+                            <p class="text-muted">Modifications if any in financial part during treatment (with reason). Pick 1st Time, 2nd Time... and write the reason in Details / Reason.</p>
+                            <field name="modification_line_ids" context="{'default_section': 'modification'}">
+                                <list editable="bottom">
+                                    <field name="section" column_invisible="1"/>
+                                    <field name="sequence" column_invisible="1"/>
+                                    <field name="topic" string="Modification"/>
+                                    <field name="details" optional="show"/>
+                                    <field name="done_by_id"/>
+                                    <field name="done_datetime"/>
+                                    <field name="received_by"/>
+                                    <field name="received_datetime"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_counselling_list" model="ir.ui.view">
+        <field name="name">santhigiri.counselling.list</field>
+        <field name="model">santhigiri.counselling</field>
+        <field name="arch" type="xml">
+            <list string="General &amp; Financial Counselling">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="ip_no"/>
+                <field name="consultant_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_counselling_search" model="ir.ui.view">
+        <field name="name">santhigiri.counselling.search</field>
+        <field name="model">santhigiri.counselling</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="inpatient_id"/>
+                <field name="consultant_id"/>
+                <group>
+                    <filter name="group_patient" string="Patient" context="{'group_by': 'patient_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_counselling" model="ir.actions.act_window">
+        <field name="name">General &amp; Financial Counselling</field>
+        <field name="res_model">santhigiri.counselling</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_counselling_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record general and financial counselling for an IP admission</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Case Records: top bar, right after Registration / Reception -->
+    <menuitem id="menu_case_records_root"
+              name="Case Records"
+              parent="base_hospital_management.hospital_menu_root"
+              sequence="3"
+              groups="base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_doctor,base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_rmo,santhigiri_hms.group_nursing_superintendent,santhigiri_hms.group_assistant_matron"/>
+
+    <!-- OP Case Sheet -->
+    <menuitem id="menu_op_case_sheet" name="OP Case Sheet"
+              parent="menu_case_records_root" sequence="1"/>
+    <menuitem id="menu_op_initial_assessment" name="OP Initial Assessment"
+              parent="menu_op_case_sheet" sequence="2"
+              action="santhigiri_hms.action_op_initial_assessment"/>
+
+    <!-- IP Case Sheet -->
+    <menuitem id="menu_ip_case_sheet" name="IP Case Sheet"
+              parent="menu_case_records_root" sequence="2"/>
+    <menuitem id="menu_ip_initial_assessment" name="IP Initial Assessment"
+              parent="menu_ip_case_sheet" sequence="1"
+              action="santhigiri_hms.action_ip_initial_assessment"/>
+    <menuitem id="menu_ip_counselling" name="General &amp; Financial Counselling"
+              parent="menu_ip_case_sheet" sequence="4"
+              action="action_counselling"/>
+    <menuitem id="menu_ip_medication_chart" name="Medication Administration Chart"
+              parent="menu_ip_case_sheet" sequence="7"
+              action="santhigiri_hms.action_medication_chart"/>
+    <menuitem id="menu_ip_vital_chart" name="Vital Chart"
+              parent="menu_ip_case_sheet" sequence="9"
+              action="action_vital_chart"/>
+    <menuitem id="menu_ip_nurse_assessment" name="Nurses Initial Assessment"
+              parent="menu_ip_case_sheet" sequence="11"
+              action="action_nurse_assessment"/>
+    <menuitem id="menu_ip_nurse_notes" name="Nurses Daily Notes"
+              parent="menu_ip_case_sheet" sequence="12"
+              action="action_nurse_notes"/>
+    <menuitem id="menu_ip_nurse_daily_record" name="Nurses Daily Record"
+              parent="menu_ip_case_sheet" sequence="13"
+              action="action_nurse_daily_record"/>
+    <menuitem id="menu_ip_fall_risk" name="Fall Risk Assessment"
+              parent="menu_ip_case_sheet" sequence="14"
+              action="action_fall_risk"/>
+
+    <!-- All Initial Assessments (OP and IP together) -->
+    <menuitem id="menu_all_initial_assessment" name="All Initial Assessments"
+              parent="menu_case_records_root" sequence="3"
+              action="santhigiri_hms.action_op_assessment"/>
+
+    <!-- Infection Control: under Nursing Station -->
+    <menuitem id="menu_infection_control" name="Infection Control"
+              parent="santhigiri_hms.menu_nursing_station_root" sequence="90"
+              groups="base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_nursing_superintendent,santhigiri_hms.group_assistant_matron,santhigiri_hms.group_dietitian"/>
+    <menuitem id="menu_infection_capa" name="Daily Observation &amp; CAPA"
+              parent="menu_infection_control" sequence="1"
+              action="action_infection_capa"/>
+    <menuitem id="menu_kitchen_checklist" name="Kitchen Infection Checklist"
+              parent="menu_infection_control" sequence="2"
+              action="action_kitchen_checklist"/>
+</odoo>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fall_risk_form" model="ir.ui.view">
+        <field name="name">santhigiri.fall.risk.form</field>
+        <field name="model">santhigiri.fall.risk</field>
+        <field name="arch" type="xml">
+            <form string="Fall Risk Assessment">
+                <header>
+                    <button name="%(action_report_fall_risk)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="ip_no"/>
+                            <field name="op_no"/>
+                            <field name="consultant_id"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="assessment_datetime"/>
+                            <field name="assessed_by_id"/>
+                        </group>
+                        <group>
+                            <field name="yes_count"/>
+                        </group>
+                    </group>
+                    <group string="Fall Risk Assessment">
+                        <group>
+                            <field name="previous_fall" widget="radio" options="{'horizontal': true}"/>
+                            <field name="visual_impairment" widget="radio" options="{'horizontal': true}"/>
+                            <field name="physical_disability" widget="radio" options="{'horizontal': true}"/>
+                            <field name="muscle_weakness" widget="radio" options="{'horizontal': true}"/>
+                            <field name="gait_instability" widget="radio" options="{'horizontal': true}"/>
+                            <field name="balance_mobility" widget="radio" options="{'horizontal': true}"/>
+                            <field name="low_bp" widget="radio" options="{'horizontal': true}"/>
+                            <field name="altered_mental" widget="radio" options="{'horizontal': true}"/>
+                            <field name="medication_side_effects" widget="radio" options="{'horizontal': true}"/>
+                            <field name="alcohol_drug_withdrawal" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="remarks"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fall_risk_list" model="ir.ui.view">
+        <field name="name">santhigiri.fall.risk.list</field>
+        <field name="model">santhigiri.fall.risk</field>
+        <field name="arch" type="xml">
+            <list string="Fall Risk Assessment">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="ip_no"/>
+                <field name="consultant_id"/>
+                <field name="assessment_datetime"/>
+                <field name="yes_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fall_risk_search" model="ir.ui.view">
+        <field name="name">santhigiri.fall.risk.search</field>
+        <field name="model">santhigiri.fall.risk</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="inpatient_id"/>
+                <field name="consultant_id"/>
+                <group>
+                    <filter name="group_patient" string="Patient" context="{'group_by': 'patient_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fall_risk" model="ir.actions.act_window">
+        <field name="name">Fall Risk Assessment</field>
+        <field name="res_model">santhigiri.fall.risk</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fall_risk_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a fall risk assessment for an IP admission</p>
+        </field>
+    </record>
+</odoo>

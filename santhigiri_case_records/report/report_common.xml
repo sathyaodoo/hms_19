@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Paper formats -->
+    <record id="paperformat_case_sheet" model="report.paperformat">
+        <field name="name">Santhigiri Case Sheet (A4)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+    <record id="paperformat_case_sheet_landscape" model="report.paperformat">
+        <field name="name">Santhigiri Register (A4 Landscape)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">7</field>
+        <field name="margin_bottom">6</field>
+        <field name="margin_left">9</field>
+        <field name="margin_right">9</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <!-- Shared styles. Theme: add class cr-green to .cr-page for green forms -->
+    <template id="report_styles">
+        <style>
+            .cr-page { font-family: "DejaVu Sans", Arial, sans-serif; color: #222; font-size: 9.5pt; }
+            .cr-page table { border-collapse: collapse; width: 100%; margin: 0; }
+            .cr-page td, .cr-page th { box-sizing: border-box; }
+            /* Odoo report CSS adds borders/padding to every table: reset them */
+            .cr-page .cr-top td, .cr-page .cr-info td { border: 0 !important; background: transparent !important; }
+            .cr-page .cr-info td.cr-fill { border-bottom: 1px solid #222 !important; padding-left: 1.2mm !important; }
+            .cr-page .cr-info td.cr-lbl { padding-right: 1mm !important; padding-left: 1.5mm !important; }
+            .cr-page .cr-info td.cr-lbl:first-child { padding-left: 0 !important; }
+            .cr-page.cr-green .cr-info td.cr-fill { border-bottom-color: #006943 !important; }
+            .cr-page img { border: 0 !important; }
+            .cr-guru { text-align: center; font-size: 9pt; margin-bottom: 1.5mm; }
+            .cr-top td { vertical-align: middle; padding: 0 !important; }
+            .cr-hosp { font-size: 17pt; letter-spacing: -0.3px; white-space: nowrap; }
+            .cr-hosp-center { text-align: center; font-size: 19pt; letter-spacing: -0.3px; }
+            .cr-logo { text-align: right; width: 30%; }
+            .cr-logo img { height: 14mm; max-width: 45mm; }
+            .cr-divider { border-top: 2.5px dotted #666; margin-top: 1.5mm; height: 0; }
+            .cr-title { text-align: center; font-style: italic; font-size: 13pt; margin: 3mm 0 2mm 0; }
+            .cr-title-plain { font-style: normal; }
+            .cr-title-bold { font-style: normal; font-weight: bold; font-size: 15pt; }
+            .cr-formno { font-size: 9.5pt; margin-bottom: 2mm; }
+            .cr-info { margin-bottom: 2.4mm; }
+            .cr-info td { padding: 0 !important; vertical-align: bottom; white-space: nowrap; height: 5.5mm; }
+            .cr-lbl { width: 1%; padding-right: 1mm !important; }
+            .cr-fill { border-bottom: 1px solid #222 !important; padding-left: 1mm !important; }
+            .cr-box-td { width: 1%; padding: 0 1.2mm 0 0.6mm !important; }
+            .cr-box { display: inline-block; width: 3.2mm; height: 3.2mm; border: 1px solid #222;
+                      border-radius: 0.6mm; font-size: 7.5pt; line-height: 3.2mm; text-align: center;
+                      vertical-align: middle; }
+            .cr-grid { margin-top: 2mm; table-layout: fixed; }
+            .cr-grid th { border: 1px solid #222 !important; background: #f2f2f2; font-weight: normal;
+                          padding: 1.2mm 1.2mm !important; text-align: center; vertical-align: middle; font-size: 8.8pt; }
+            .cr-grid td { border: 1px solid #222 !important; padding: 1mm 1.4mm !important; vertical-align: top; font-size: 8.8pt;
+                          word-wrap: break-word; }
+            .cr-grid tr { page-break-inside: avoid; }
+            .cr-grid td.cr-c { text-align: center; vertical-align: middle; }
+            .cr-row-blank td { height: 7mm; }
+            .cr-section { font-weight: bold; font-size: 10pt; margin: 3mm 0 1mm 0; }
+            .cr-muted { color: #666; font-size: 8pt; }
+            .cr-pre { white-space: pre-line; }
+            .cr-footer-divider { border-top: 2.5px dotted #666; margin-top: 4mm; height: 0; }
+            .cr-footer { font-size: 9pt; margin-top: 2mm; line-height: 1.5; page-break-inside: avoid; }
+            .cr-choice { display: inline-block; padding: 0 1mm; }
+            .cr-choice-on { border: 1px solid #222; border-radius: 2mm; font-weight: bold; }
+            .cr-dark th, .cr-dark td.cr-dark-cell { background: #1f1f1f !important; color: #fff; }
+
+            /* Green forms (Initial Assessment, Infection Control) */
+            .cr-green { color: #006943; }
+            .cr-green .cr-guru, .cr-green .cr-hosp, .cr-green .cr-hosp-center { color: #94c11c; }
+            .cr-green .cr-fill { border-bottom-color: #006943 !important; }
+            .cr-green .cr-grid th { background: #006943 !important; color: #fff; border-color: #006943 !important; }
+            .cr-green .cr-grid td { border-color: #006943 !important; color: #222; }
+            .cr-green .cr-grid td.cr-label { color: #006943; }
+            .cr-green .cr-grid td.cr-head-cell { background: #006943 !important; color: #fff; }
+            .cr-green .cr-divider, .cr-green .cr-footer-divider { border-top-color: #6aa791; }
+            .cr-green .cr-choice-on { border-color: #006943; }
+            .cr-green .cr-box { border-color: #006943; }
+        </style>
+    </template>
+
+    <!-- Hospital header + title.
+         Needs: o, title. Optional: logo_variant ('' or 'green'),
+         title_class ('' / 'cr-title-plain' / 'cr-title-bold'), no_logo -->
+    <template id="report_header">
+        <div class="cr-guru">Gurucharanam Saranam</div>
+        <t t-if="no_logo">
+            <div class="cr-hosp-center">Santhigiri Ayurveda Medical College Hospital</div>
+        </t>
+        <t t-else="">
+            <table class="cr-top"><tr>
+                <td class="cr-hosp">Santhigiri Ayurveda Medical College Hospital</td>
+                <td class="cr-logo"><t t-set="logo_src" t-value="o._get_print_logo(logo_variant or '')"/><img t-if="logo_src" t-att-src="logo_src"/></td>
+            </tr></table>
+        </t>
+        <div class="cr-divider"/>
+        <div t-attf-class="cr-title #{title_class or ''}"><t t-out="title"/></div>
+    </template>
+
+    <!-- Patient block (portrait forms). Needs: o; optional: header_dt (datetime field name) -->
+    <template id="report_patient_block">
+        <table class="cr-info"><tr>
+            <td class="cr-lbl">Form No : <t t-out="o.form_no or '__________'"/></td>
+            <td style="width:45%;"/>
+            <t t-if="header_dt">
+                <td class="cr-lbl" style="text-align:right;">Date &amp; Time :</td>
+                <td class="cr-fill" style="width:24%;">
+                    <t t-out="o._fmt_dt(o[header_dt], 'dd/MM/yyyy hh:mm a')"/>
+                </td>
+            </t>
+        </tr></table>
+        <table class="cr-info"><tr>
+            <td class="cr-lbl">Patient&#8217;s Name :</td>
+            <td class="cr-fill" style="width:46%;"><t t-out="o.patient_id.name or ''"/></td>
+            <td class="cr-lbl">&#160;Age :</td>
+            <td class="cr-fill" style="width:7%;"><t t-out="o.age or ''"/></td>
+            <td class="cr-lbl">&#160;Sex : M</td>
+            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'male'">&#10003;</t></span></td>
+            <td class="cr-lbl">F</td>
+            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'female'">&#10003;</t></span></td>
+            <td class="cr-lbl">T</td>
+            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'other'">&#10003;</t></span></td>
+        </tr></table>
+        <table class="cr-info"><tr>
+            <td class="cr-lbl">UHID No. :</td>
+            <td class="cr-fill" style="width:14%;"><t t-out="o.uhid_no or ''"/></td>
+            <td class="cr-lbl">&#160;OP No. / IP No. :</td>
+            <td class="cr-fill" style="width:24%;"><t t-out="' / '.join(x for x in (o.op_no, o.ip_no) if x)"/></td>
+            <td class="cr-lbl">&#160;Consultant :</td>
+            <td class="cr-fill" style="width:26%;"><t t-out="o.consultant_id.name or ''"/></td>
+        </tr></table>
+    </template>
+
+    <!-- Patient block of the landscape nursing forms (SAMC/NS/3, NS/4). Needs: o -->
+    <template id="report_patient_line">
+        <div class="cr-formno">Form No : <t t-out="o.form_no"/></div>
+        <table class="cr-info"><tr>
+            <td class="cr-lbl">Patient&#8217;s Name :</td>
+            <td class="cr-fill" style="width:27%;"><t t-out="o.patient_id.name or ''"/></td>
+            <td class="cr-lbl">&#160;Age :</td>
+            <td class="cr-fill" style="width:4%;"><t t-out="o.age or ''"/></td>
+            <td class="cr-lbl">&#160;Sex : M</td>
+            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'male'">&#10003;</t></span></td>
+            <td class="cr-lbl">F</td>
+            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'female'">&#10003;</t></span></td>
+            <td class="cr-lbl">T</td>
+            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'other'">&#10003;</t></span></td>
+            <td class="cr-lbl">UHID NO :</td>
+            <td class="cr-fill" style="width:9%;"><t t-out="o.uhid_no or ''"/></td>
+            <td class="cr-lbl">&#160;OP No. / IP No. :</td>
+            <td class="cr-fill" style="width:12%;"><t t-out="' / '.join(x for x in (o.op_no, o.ip_no) if x)"/></td>
+        </tr></table>
+        <table class="cr-info" style="width:47.5%;"><tr>
+            <td class="cr-lbl">Consultant :</td>
+            <td class="cr-fill"><t t-out="o.consultant_id.name or ''"/></td>
+        </tr></table>
+    </template>
+
+    <!-- Footer. Optional: footer_one_line (landscape forms) -->
+    <template id="report_footer">
+        <div class="cr-footer-divider"/>
+        <div class="cr-footer">
+            <t t-if="footer_one_line">
+                <div>Olasseri P.O., Kodumbu, Palakkad - 678 551 &#160; &#9742; +91 491 2574574, 2574343 &#160; &#9993; samc@santhigiriashram.org &#160; &#127760; www.santhigiriashram.org</div>
+            </t>
+            <t t-else="">
+                <div>Olasseri P.O., Kodumbu, Palakkad - 678 551</div>
+                <div>&#9742; +91 491 2574574, 2574343 &#160; &#9993; samc@santhigiriashram.org &#160; &#127760; www.santhigiriashram.org</div>
+            </t>
+        </div>
+    </template>
+</odoo>

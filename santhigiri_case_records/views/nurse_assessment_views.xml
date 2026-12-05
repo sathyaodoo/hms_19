@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nurse_assessment_form" model="ir.ui.view">
+        <field name="name">santhigiri.nurse.assessment.form</field>
+        <field name="model">santhigiri.nurse.assessment</field>
+        <field name="arch" type="xml">
+            <form string="Nurses Initial Assessment &amp; Care Plan">
+                <header>
+                    <button name="%(action_report_nurse_assessment)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="ip_no"/>
+                            <field name="op_no"/>
+                            <field name="consultant_id"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Admission">
+                            <field name="admission_date"/>
+                            <field name="admission_datetime"/>
+                            <field name="assessment_datetime"/>
+                        </group>
+                        <group string="Details on Admission">
+                            <field name="bp"/>
+                            <field name="pulse"/>
+                            <field name="height"/>
+                            <field name="weight"/>
+                            <field name="temperature"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="mobility" widget="radio" options="{'horizontal': true}"/>
+                            <field name="feed" widget="radio" options="{'horizontal': true}"/>
+                            <field name="vulnerable" widget="radio" options="{'horizontal': true}"/>
+                            <field name="vulnerability_type" invisible="vulnerable != 'yes'"/>
+                            <field name="vulnerability_note" invisible="vulnerable != 'yes'"/>
+                            <field name="fall_risk_done"/>
+                        </group>
+                        <group string="Is the patient under any medication for">
+                            <field name="med_dm"/>
+                            <field name="med_htn"/>
+                            <field name="med_dyslipidemia"/>
+                            <field name="med_thyroid"/>
+                            <field name="med_others"/>
+                            <field name="drug_allergies"/>
+                        </group>
+                    </group>
+                    <group string="Checked by">
+                        <group>
+                            <field name="checked_by_id"/>
+                        </group>
+                        <group>
+                            <field name="checked_datetime"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Nursing Care Plan" name="care_plan">
+                            <field name="care_plan_line_ids">
+                                <list editable="bottom">
+                                    <field name="plan"/>
+                                    <field name="problem"/>
+                                    <field name="suggestion"/>
+                                    <field name="suggestion_2"/>
+                                    <field name="signed_datetime"/>
+                                    <field name="signed_by_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_nurse_assessment_list" model="ir.ui.view">
+        <field name="name">santhigiri.nurse.assessment.list</field>
+        <field name="model">santhigiri.nurse.assessment</field>
+        <field name="arch" type="xml">
+            <list string="Nurses Initial Assessment">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="ip_no"/>
+                <field name="consultant_id"/>
+                <field name="assessment_datetime"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nurse_assessment_search" model="ir.ui.view">
+        <field name="name">santhigiri.nurse.assessment.search</field>
+        <field name="model">santhigiri.nurse.assessment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="inpatient_id"/>
+                <field name="consultant_id"/>
+                <group>
+                    <filter name="group_patient" string="Patient" context="{'group_by': 'patient_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_nurse_assessment" model="ir.actions.act_window">
+        <field name="name">Nurses Initial Assessment</field>
+        <field name="res_model">santhigiri.nurse.assessment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_nurse_assessment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record the nurses initial assessment for an IP admission</p>
+        </field>
+    </record>
+</odoo>

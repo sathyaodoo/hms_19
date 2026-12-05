@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sequence -->
+    <data noupdate="1">
+        <record id="seq_medication_chart" model="ir.sequence">
+            <field name="name">Medication Administration Chart</field>
+            <field name="code">hospital.medication.chart</field>
+            <field name="prefix">MAC/</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+
+
+    <!-- Paper format: A4, small margins, exact mm (no smart shrinking) -->
+    <record id="paperformat_medication_chart" model="report.paperformat">
+        <field name="name">Medication Administration Chart (A4)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <!-- Report action (also shows in the Print menu) -->
+    <record id="action_report_medication_chart" model="ir.actions.report">
+        <field name="name">Medication Administration Chart</field>
+        <field name="model">hospital.medication.chart</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_hms.report_medication_chart</field>
+        <field name="report_file">santhigiri_hms.report_medication_chart</field>
+        <field name="print_report_name">'Medication Chart - %s' % (object.patient_id.name or object.name)</field>
+        <field name="binding_model_id" ref="model_hospital_medication_chart"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_medication_chart"/>
+    </record>
+
+    <!-- Printed form: same layout as Form No SAMC/NS/2 -->
+    <template id="report_medication_chart">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <style>
+.mac-page { font-family: "DejaVu Sans", Arial, sans-serif; color: #222; font-size: 10pt; width: 100%; }
+.mac-page table { border-collapse: collapse; width: 100%; }
+.mac-page td { box-sizing: border-box; }
+.mac-guru { text-align: center; font-size: 9pt; margin-bottom: 3mm; }
+.mac-top td { vertical-align: middle; padding: 0; }
+.mac-hosp { font-size: 17pt; letter-spacing: -0.3px; }
+.mac-logo { text-align: right; width: 30%; }
+.mac-logo img { height: 15mm; }
+.mac-divider { border-top: 3px dotted #888; margin: 2.5mm 0 0 0; height: 0; }
+.mac-title { text-align: center; font-style: italic; font-size: 14pt; margin: 6mm 0 6mm 0; }
+.mac-info { margin-bottom: 3.6mm; }
+.mac-info td { padding: 0; vertical-align: bottom; white-space: nowrap; height: 6mm; }
+.mac-lbl { font-size: 10.5pt; width: 1%; padding-right: 1mm !important; }
+.mac-fill { border-bottom: 1px solid #222; font-size: 10pt; padding-left: 1mm !important; }
+.mac-box-td { width: 1%; padding-left: 1.5mm !important; }
+.mac-box { display: inline-block; width: 3.4mm; height: 3.4mm; border: 1px solid #222;
+           border-radius: 0.6mm; font-size: 8pt; line-height: 3.4mm; text-align: center; }
+.mac-head { margin-top: 3mm; margin-bottom: 1.4mm; table-layout: fixed; }
+.mac-head td { border: 1px solid #222; height: 13mm; vertical-align: middle; font-size: 10pt; }
+.mac-head-med { width: 27.3%; padding-left: 2.5mm; }
+.mac-head-nurse { text-align: center; }
+.mac-block { margin-bottom: 1.2mm; page-break-inside: avoid; table-layout: fixed; }
+.mac-block td { border: 1px solid #222; height: 6.9mm; padding: 0; }
+.mac-med { width: 27.3%; vertical-align: top; padding: 1.2mm 2mm !important; font-size: 8.5pt; line-height: 1.25; }
+.mac-med-name { font-weight: bold; font-size: 9pt; }
+.mac-label { width: 8.7%; padding-left: 2.2mm !important; font-size: 10pt; vertical-align: middle; }
+.mac-slot { width: 4.267%; text-align: center; vertical-align: middle; font-size: 6pt;
+            line-height: 1.05; overflow: hidden; word-wrap: break-word; }
+.mac-sign { font-size: 5pt; word-break: break-all; }
+.mac-divider-bottom { margin-top: 4mm; }
+.mac-footer { font-size: 10pt; margin-top: 3mm; line-height: 1.6; }
+
+                    </style>
+                    <t t-set="logo" t-value="o._get_print_logo()"/>
+                    <t t-set="pages" t-value="o._get_print_pages()"/>
+                    <t t-foreach="pages" t-as="page">
+                        <div class="mac-page" t-att-style="'page-break-after: auto;' if page_last else 'page-break-after: always;'">
+                            <div class="mac-guru">Gurucharanam Saranam</div>
+                            <table class="mac-top"><tr>
+                                <td class="mac-hosp">Santhigiri Ayurveda Medical College Hospital</td>
+                                <td class="mac-logo"><img t-if="logo" t-att-src="logo"/></td>
+                            </tr></table>
+                            <div class="mac-divider"/>
+                            <div class="mac-title">Medication Administration Chart</div>
+                            <table class="mac-info"><tr>
+                                <td class="mac-lbl">Form No : SAMC/NS/2</td>
+                                <td style="width:40%;"/>
+                                <td class="mac-lbl" style="text-align:right;">Date &amp; Time :</td>
+                                <td class="mac-fill" style="width:24%;"><span t-field="o.admission_datetime" t-options="{'widget': 'datetime', 'format': 'dd/MM/yyyy hh:mm a'}"/></td>
+                            </tr></table>
+                            <table class="mac-info"><tr>
+                                <td class="mac-lbl">Patient&#8217;s Name :</td>
+                                <td class="mac-fill" style="width:44%;"><t t-out="o.patient_id.name or ''"/></td>
+                                <td class="mac-lbl">&#160;Age :</td>
+                                <td class="mac-fill" style="width:8%;"><t t-out="o.age or ''"/></td>
+                                <td class="mac-lbl">&#160;Sex : Male</td>
+                                <td class="mac-box-td"><span class="mac-box"><t t-if="o.gender == 'male'">&#10003;</t></span></td>
+                                <td class="mac-lbl">&#160;Female</td>
+                                <td class="mac-box-td"><span class="mac-box"><t t-if="o.gender == 'female'">&#10003;</t></span></td>
+                            </tr></table>
+                            <table class="mac-info"><tr>
+                                <td class="mac-lbl">UHID No. :</td>
+                                <td class="mac-fill" style="width:15%;"><t t-out="o.uhid_no or ''"/></td>
+                                <td class="mac-lbl">&#160;OP No. / IP No. :</td>
+                                <td class="mac-fill" style="width:21%;"><t t-out="o.inpatient_id.name or ''"/></td>
+                                <td class="mac-lbl">&#160;Consultant :</td>
+                                <td class="mac-fill" style="width:27%;"><t t-out="o.consultant_id.name or ''"/></td>
+                            </tr></table>
+                            <table class="mac-head"><tr>
+                                <td class="mac-head-med">Medicine- Name, Dose,<br/>Frequency &amp; Anupanam</td>
+                                <td class="mac-head-nurse">To be filled by Nurses</td>
+                            </tr></table>
+                            <t t-foreach="page" t-as="block">
+                                <table class="mac-block">
+                                    <t t-foreach="['date', 'time', 'sign']" t-as="row_key">
+                                        <tr>
+                                            <td t-if="row_key_first" class="mac-med" rowspan="3">
+                                                <div class="mac-med-name"><t t-out="block['medicine']"/></div>
+                                                <div><t t-out="block['dose']"/></div>
+                                                <div><t t-out="block['frequency']"/></div>
+                                                <div><t t-out="block['anupana']"/></div>
+                                            </td>
+                                            <td class="mac-label"><t t-out="row_key.capitalize()"/></td>
+                                            <t t-foreach="block['slots']" t-as="slot">
+                                                <td class="mac-slot">
+                                                    <t t-if="slot and row_key == 'sign'"><span class="mac-sign"><t t-out="slot['sign']"/></span></t>
+                                                    <t t-elif="slot"><t t-out="slot[row_key]"/></t>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                </table>
+                            </t>
+                            <div class="mac-divider mac-divider-bottom"/>
+                            <div class="mac-footer">
+                                <div>Olasseri P.O., Kodumbu, Palakkad - 678 551</div>
+                                <div>&#9742; +91 491 2574574, 2574343 &#160; &#9993; samc@santhigiriashram.org &#160; &#127760; www.santhigiriashram.org</div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Form -->
+    <record id="view_medication_chart_form" model="ir.ui.view">
+        <field name="name">hospital.medication.chart.form</field>
+        <field name="model">hospital.medication.chart</field>
+        <field name="arch" type="xml">
+            <form string="Medication Administration Chart">
+                <header>
+                    <button name="%(action_report_medication_chart)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                    <button name="action_load_medication_plan" type="object"
+                            string="Load from Medication Plan"
+                            class="btn-secondary"
+                            invisible="not inpatient_id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id"/>
+                            <field name="patient_id"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="admission_datetime"/>
+                            <field name="consultant_id"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Medication Administration" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="medicine_id"/>
+                                    <field name="dose"/>
+                                    <field name="frequency"/>
+                                    <field name="anupana"/>
+                                    <field name="date"/>
+                                    <field name="time" widget="float_time"/>
+                                    <field name="signed_by_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List -->
+    <record id="view_medication_chart_list" model="ir.ui.view">
+        <field name="name">hospital.medication.chart.list</field>
+        <field name="model">hospital.medication.chart</field>
+        <field name="arch" type="xml">
+            <list string="Medication Administration Charts">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="inpatient_id"/>
+                <field name="consultant_id"/>
+                <field name="admission_datetime"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search -->
+    <record id="view_medication_chart_search" model="ir.ui.view">
+        <field name="name">hospital.medication.chart.search</field>
+        <field name="model">hospital.medication.chart</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="inpatient_id"/>
+                <field name="consultant_id"/>
+                <group>
+                    <filter name="group_patient" string="Patient"
+                            context="{'group_by': 'patient_id'}"/>
+                    <filter name="group_consultant" string="Consultant"
+                            context="{'group_by': 'consultant_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_medication_chart" model="ir.actions.act_window">
+        <field name="name">Medication Administration Chart</field>
+        <field name="res_model">hospital.medication.chart</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_medication_chart_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a Medication Administration Chart for an IP admission
+            </p>
+        </field>
+    </record>
+
+</odoo>
