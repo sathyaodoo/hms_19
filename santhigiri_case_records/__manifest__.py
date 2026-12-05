@@ -16,11 +16,10 @@ Case Records menu (OP Case Sheet / IP Case Sheet) with:
 
 Infection Control (under Nursing Station):
 
- * Daily Observation & CAPA Sheet (SAMC/NS/10)
- * Daily Hospital Infection Checklist - Kitchen (SAMC/NS/9)
+ * Daily Observation & CAPA Sheet (SAMC/IC/1)
+ * Daily Hospital Infection Checklist - Kitchen (SAMC/IC/5)
 
 Every form has a Print button that follows the hospital paper format.
-Separate module: does not change santhigiri_hms files.
 """,
     'category': 'Industries',
     'author': 'Santhigiri',
@@ -39,9 +38,7 @@ Separate module: does not change santhigiri_hms files.
         'views/vital_chart_views.xml',
         'views/infection_control_views.xml',
         'views/menus.xml',
-        'data/menu_setup.xml',
     ],
-    'uninstall_hook': 'uninstall_hook',
     'installable': True,
     'application': False,
 }

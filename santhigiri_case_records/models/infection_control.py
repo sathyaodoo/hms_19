@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Hospital infection control registers (not patient forms).
 
-* Infection Control - Daily Observation & CAPA Sheet  (SAMC/NS/10)
-* Daily Hospital Infection Checklist - Kitchen        (SAMC/NS/9)
+* Infection Control - Daily Observation & CAPA Sheet  (SAMC/IC/1)
+* Daily Hospital Infection Checklist - Kitchen        (SAMC/IC/5)
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -22,7 +22,6 @@ KITCHEN_CHECKS = [
     ('veg_washing', 'Washing of vegetables'),
     ('bmw_segregation', 'Proper segregation of BMW'),
 ]
-CHECK_RESULT = [('yes', 'Yes'), ('no', 'No')]
 
 
 class InfectionCapa(models.Model):
@@ -108,19 +107,19 @@ class KitchenChecklist(models.Model):
     company_id = fields.Many2one('res.company', default=lambda self:
                                  self.env.company, readonly=True)
 
-    general_cleanliness = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[0][1])
-    caps_gloves = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[1][1])
-    handwash = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[2][1])
-    utensils_cleaning = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[3][1])
-    serving_hygiene = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[4][1])
-    fridge = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[5][1])
-    cooking_area = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[6][1])
-    floors = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[7][1])
-    raw_storage = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[8][1])
-    expiry_check = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[9][1])
-    veg_storage = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[10][1])
-    veg_washing = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[11][1])
-    bmw_segregation = fields.Selection(CHECK_RESULT, string=KITCHEN_CHECKS[12][1])
+    general_cleanliness = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[0][1])
+    caps_gloves = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[1][1])
+    handwash = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[2][1])
+    utensils_cleaning = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[3][1])
+    serving_hygiene = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[4][1])
+    fridge = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[5][1])
+    cooking_area = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[6][1])
+    floors = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[7][1])
+    raw_storage = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[8][1])
+    expiry_check = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[9][1])
+    veg_storage = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[10][1])
+    veg_washing = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[11][1])
+    bmw_segregation = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[12][1])
     remarks = fields.Text(string='Remarks')
 
     checked_by_id = fields.Many2one('res.users', string='Checked by',

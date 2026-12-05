@@ -7,8 +7,6 @@ confirms the correct one.
 """
 from odoo import api, fields, models
 
-from .case_sheet_mixin import YES_NO
-
 FALL_RISK_FACTORS = [
     ('previous_fall', 'Previous fall History'),
     ('visual_impairment', 'Visual impairment'),
@@ -40,16 +38,16 @@ class FallRiskAssessment(models.Model):
                                      default=lambda self: self.env.user,
                                      readonly=True)
 
-    previous_fall = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[0][1])
-    visual_impairment = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[1][1])
-    physical_disability = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[2][1])
-    muscle_weakness = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[3][1])
-    gait_instability = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[4][1])
-    balance_mobility = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[5][1])
-    low_bp = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[6][1])
-    altered_mental = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[7][1])
-    medication_side_effects = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[8][1])
-    alcohol_drug_withdrawal = fields.Selection(YES_NO, string=FALL_RISK_FACTORS[9][1])
+    previous_fall = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[0][1])
+    visual_impairment = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[1][1])
+    physical_disability = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[2][1])
+    muscle_weakness = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[3][1])
+    gait_instability = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[4][1])
+    balance_mobility = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[5][1])
+    low_bp = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[6][1])
+    altered_mental = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[7][1])
+    medication_side_effects = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[8][1])
+    alcohol_drug_withdrawal = fields.Selection('_selection_yes_no', string=FALL_RISK_FACTORS[9][1])
 
     yes_count = fields.Integer(string='Factors marked YES',
                                compute='_compute_yes_count', store=True)

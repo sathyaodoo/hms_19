@@ -10,13 +10,15 @@ import base64
 from odoo import _, api, fields, models
 from odoo.tools import file_open, format_datetime
 
-YES_NO = [('yes', 'Yes'), ('no', 'No')]
-
 
 class PrintMixin(models.AbstractModel):
     """Helpers used by the printed (QWeb) forms."""
     _name = 'santhigiri.print.logo.mixin'
     _description = 'Case Records print helpers'
+
+    def _selection_yes_no(self):
+        """Yes / No choices, used as fields.Selection('_selection_yes_no')."""
+        return [('yes', 'Yes'), ('no', 'No')]
 
     def _get_print_logo(self, variant=''):
         """Logo for the printed forms.

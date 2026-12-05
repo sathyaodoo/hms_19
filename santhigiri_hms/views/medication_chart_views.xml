@@ -255,10 +255,4 @@
         </field>
     </record>
 
-    <!-- Menu: under Initial Assessments -->
-    <menuitem id="menu_medication_chart"
-              name="Medication Administration Chart"
-              parent="menu_initial_assessment_root"
-              action="action_medication_chart"
-              sequence="4"/>
 </odoo>

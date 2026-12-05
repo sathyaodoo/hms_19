@@ -23,6 +23,9 @@
     <menuitem id="menu_ip_counselling" name="General &amp; Financial Counselling"
               parent="menu_ip_case_sheet" sequence="4"
               action="action_counselling"/>
+    <menuitem id="menu_ip_medication_chart" name="Medication Administration Chart"
+              parent="menu_ip_case_sheet" sequence="7"
+              action="santhigiri_hms.action_medication_chart"/>
     <menuitem id="menu_ip_vital_chart" name="Vital Chart"
               parent="menu_ip_case_sheet" sequence="9"
               action="action_vital_chart"/>
@@ -38,6 +41,11 @@
     <menuitem id="menu_ip_fall_risk" name="Fall Risk Assessment"
               parent="menu_ip_case_sheet" sequence="14"
               action="action_fall_risk"/>
+
+    <!-- All Initial Assessments (OP and IP together) -->
+    <menuitem id="menu_all_initial_assessment" name="All Initial Assessments"
+              parent="menu_case_records_root" sequence="3"
+              action="santhigiri_hms.action_op_assessment"/>
 
     <!-- Infection Control: under Nursing Station -->
     <menuitem id="menu_infection_control" name="Infection Control"

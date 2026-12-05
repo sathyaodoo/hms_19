@@ -2,8 +2,6 @@
 """Nurses Initial Assessment & Care Plan - Form No: SAMC/NS/5."""
 from odoo import api, fields, models
 
-from .case_sheet_mixin import YES_NO
-
 
 class NurseAssessment(models.Model):
     _name = 'santhigiri.nurse.assessment'
@@ -30,7 +28,7 @@ class NurseAssessment(models.Model):
                                 string='Mobility')
     feed = fields.Selection([('self', 'Self'), ('assisted', 'Assisted')],
                             string='Feed')
-    vulnerable = fields.Selection(YES_NO, string='Vulnerability')
+    vulnerable = fields.Selection('_selection_yes_no', string='Vulnerability')
     vulnerability_type = fields.Selection([
         ('geriatric', 'Geriatric'),
         ('paediatric', 'Paediatric'),
@@ -40,7 +38,7 @@ class NurseAssessment(models.Model):
     ], string='Vulnerability Type')
     vulnerability_note = fields.Char(string='Specify')
     fall_risk_done = fields.Selection(
-        YES_NO, string='Whether Fall Risk Assessment Done',
+        '_selection_yes_no', string='Whether Fall Risk Assessment Done',
         compute='_compute_fall_risk_done')
     med_dm = fields.Boolean(string='DM')
     med_htn = fields.Boolean(string='HTN')

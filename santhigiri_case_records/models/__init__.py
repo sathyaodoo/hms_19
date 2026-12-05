@@ -7,4 +7,3 @@ from . import nurse_daily_notes
 from . import nurse_daily_record
 from . import vital_chart
 from . import infection_control
-from . import menu_setup
