@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_infection_capa_form" model="ir.ui.view">
+        <field name="name">santhigiri.infection.capa.form</field>
+        <field name="model">santhigiri.infection.capa</field>
+        <field name="arch" type="xml">
+            <form string="Infection Control - Daily Observation &amp; CAPA">
+                <header>
+                    <button name="%(action_report_infection_capa)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="date"/></group>
+                        <group><field name="form_no"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Observations" name="observations">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="area"/>
+                                    <field name="observation"/>
+                                    <field name="suggestion"/>
+                                    <field name="responsible_id"/>
+                                    <field name="implemented_by_id"/>
+                                    <button name="action_mark_implemented" type="object"
+                                            string="Implemented" icon="fa-check"
+                                            invisible="implemented_by_id"/>
+                                    <field name="verified_by_id"/>
+                                    <button name="action_mark_verified" type="object"
+                                            string="Verify (ICN)" icon="fa-check-square-o"
+                                            invisible="verified_by_id or not implemented_by_id"
+                                            groups="base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_nursing_superintendent"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_infection_capa_list" model="ir.ui.view">
+        <field name="name">santhigiri.infection.capa.list</field>
+        <field name="model">santhigiri.infection.capa</field>
+        <field name="arch" type="xml">
+            <list string="Infection Control - Daily Observation &amp; CAPA">
+                <field name="name"/>
+                <field name="date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_infection_capa_search" model="ir.ui.view">
+        <field name="name">santhigiri.infection.capa.search</field>
+        <field name="model">santhigiri.infection.capa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="date"/>
+                <group>
+
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_infection_capa" model="ir.actions.act_window">
+        <field name="name">Infection Control - Daily Observation &amp; CAPA</field>
+        <field name="res_model">santhigiri.infection.capa</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_infection_capa_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record the infection control observations of the day</p>
+        </field>
+    </record>
+
+    <record id="view_kitchen_checklist_form" model="ir.ui.view">
+        <field name="name">santhigiri.kitchen.checklist.form</field>
+        <field name="model">santhigiri.kitchen.checklist</field>
+        <field name="arch" type="xml">
+            <form string="Daily Hospital Infection Checklist - Kitchen">
+                <header>
+                    <button name="%(action_report_kitchen_checklist)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                    <button name="action_verify" type="object" string="Verify"
+                            class="btn-secondary" icon="fa-check-square-o"
+                            invisible="verified_by_id"
+                            groups="base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_nursing_superintendent"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group><field name="date"/><field name="form_no"/></group>
+                        <group>
+                            <field name="checked_by_id"/>
+                            <field name="verified_by_id"/>
+                            <field name="verified_at"/>
+                        </group>
+                    </group>
+                    <group string="Checklist">
+                        <group>
+                            <field name="general_cleanliness" widget="radio" options="{'horizontal': true}"/>
+                            <field name="caps_gloves" widget="radio" options="{'horizontal': true}"/>
+                            <field name="handwash" widget="radio" options="{'horizontal': true}"/>
+                            <field name="utensils_cleaning" widget="radio" options="{'horizontal': true}"/>
+                            <field name="serving_hygiene" widget="radio" options="{'horizontal': true}"/>
+                            <field name="fridge" widget="radio" options="{'horizontal': true}"/>
+                            <field name="cooking_area" widget="radio" options="{'horizontal': true}"/>
+                            <field name="floors" widget="radio" options="{'horizontal': true}"/>
+                            <field name="raw_storage" widget="radio" options="{'horizontal': true}"/>
+                            <field name="expiry_check" widget="radio" options="{'horizontal': true}"/>
+                            <field name="veg_storage" widget="radio" options="{'horizontal': true}"/>
+                            <field name="veg_washing" widget="radio" options="{'horizontal': true}"/>
+                            <field name="bmw_segregation" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                    </group>
+                    <group><field name="remarks"/></group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_kitchen_checklist_list" model="ir.ui.view">
+        <field name="name">santhigiri.kitchen.checklist.list</field>
+        <field name="model">santhigiri.kitchen.checklist</field>
+        <field name="arch" type="xml">
+            <list string="Kitchen Infection Checklist">
+                <field name="date"/>
+                <field name="checked_by_id"/>
+                <field name="verified_by_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_kitchen_checklist_search" model="ir.ui.view">
+        <field name="name">santhigiri.kitchen.checklist.search</field>
+        <field name="model">santhigiri.kitchen.checklist</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="date"/>
+                <group>
+
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kitchen_checklist" model="ir.actions.act_window">
+        <field name="name">Kitchen Infection Checklist</field>
+        <field name="res_model">santhigiri.kitchen.checklist</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_kitchen_checklist_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Fill the kitchen infection checklist of the day. Select several days and Print to get the register sheet.</p>
+        </field>
+    </record>
+</odoo>

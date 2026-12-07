@@ -31,6 +31,11 @@
                 </group>
             </xpath>
 
+            <xpath expr="//field[@name='ward_id']" position="after">
+                <field name="room_id"
+                       options="{'no_create': True, 'no_edit': True}"/>
+            </xpath>
+
         </field>
     </record>
 
@@ -46,6 +51,9 @@
                 <attribute name="decoration-success">state == 'avail'</attribute>
                 <attribute name="decoration-info">state == 'reserve'</attribute>
                 <attribute name="decoration-danger">state == 'not'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='ward_id']" position="after">
+                <field name="room_id"/>
             </xpath>
         </field>
     </record>
