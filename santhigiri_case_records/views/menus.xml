@@ -42,6 +42,25 @@
               parent="menu_ip_case_sheet" sequence="14"
               action="action_fall_risk"/>
 
+    <menuitem id="menu_op_general_consent" name="General Consent"
+              parent="menu_op_case_sheet" sequence="1"
+              action="action_general_consent"/>
+    <menuitem id="menu_ip_admission_consent" name="Consent for Admission"
+              parent="menu_ip_case_sheet" sequence="2"
+              action="action_admission_consent"/>
+    <menuitem id="menu_ip_panchakarma_consent" name="Informed Consent - Panchakarma / Parasurgical"
+              parent="menu_ip_case_sheet" sequence="3"
+              action="action_panchakarma_consent"/>
+    <menuitem id="menu_ip_patient_education" name="Patient &amp; Family Education"
+              parent="menu_ip_case_sheet" sequence="5"
+              action="action_patient_education"/>
+    <menuitem id="menu_ip_doctor_observation" name="Doctor's Observation Sheet"
+              parent="menu_ip_case_sheet" sequence="6"
+              action="action_doctor_observation"/>
+    <menuitem id="menu_ip_panchakarma_assessment" name="Panchakarma Pre-Assessment"
+              parent="menu_ip_case_sheet" sequence="15"
+              action="action_panchakarma_assessment"/>
+
     <!-- All Initial Assessments (OP and IP together) -->
     <menuitem id="menu_all_initial_assessment" name="All Initial Assessments"
               parent="menu_case_records_root" sequence="3"

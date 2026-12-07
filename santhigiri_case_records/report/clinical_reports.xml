@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_doctor_observation" model="ir.actions.report">
+        <field name="name">Doctor's Observation Sheet</field>
+        <field name="model">santhigiri.doctor.observation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_doctor_observation</field>
+        <field name="report_file">santhigiri_case_records.report_doctor_observation</field>
+        <field name="print_report_name">"Doctor's Observation - %s" % (object.patient_id.name or object.name)</field>
+        <field name="binding_model_id" ref="model_santhigiri_doctor_observation"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet_landscape"/>
+    </record>
+
+    <template id="report_doctor_observation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="santhigiri_case_records.report_styles"/>
+                    <style>
+                        .dos td { height: 21mm; font-size: 8.8pt; }
+                        .dos th { font-size: 9.5pt; }
+                    </style>
+                    <t t-set="pages" t-value="[o.line_ids[i:i + 5] for i in range(0, max(len(o.line_ids), 1), 5)]"/>
+                    <t t-foreach="pages" t-as="page">
+                        <div class="cr-page cr-green" t-att-style="'' if o_last and page_last else 'page-break-after: always;'">
+                            <t t-set="title" t-value="'Doctor&#8217;s Observation Sheet'"/>
+                            <t t-set="title_class" t-value="'cr-title-bold'"/>
+                            <t t-set="logo_variant" t-value="'green'"/>
+                            <t t-call="santhigiri_case_records.report_header"/>
+                            <div class="cr-formno">Form No : <t t-out="o.form_no"/></div>
+                            <table class="cr-info"><tr>
+                                <td class="cr-lbl">Patient&#8217;s Name :</td>
+                                <td class="cr-fill" style="width:60%;"><t t-out="o.patient_id.name or ''"/></td>
+                                <td class="cr-lbl">&#160;Age :</td>
+                                <td class="cr-fill" style="width:6%;"><t t-out="o.age or ''"/></td>
+                                <td class="cr-lbl">&#160;Sex : Male</td>
+                                <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'male'">&#10003;</t></span></td>
+                                <td class="cr-lbl">Female</td>
+                                <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'female'">&#10003;</t></span></td>
+                            </tr></table>
+                            <table class="cr-info"><tr>
+                                <td class="cr-lbl">UHID No. :</td>
+                                <td class="cr-fill" style="width:40%;"><t t-out="o.uhid_no or ''"/></td>
+                                <td class="cr-lbl">&#160;OP No. / IP No. :</td>
+                                <td class="cr-fill"><t t-out="' / '.join(x for x in (o.op_no, o.ip_no) if x)"/></td>
+                            </tr></table>
+                            <table class="cr-grid dos">
+                                <thead><tr>
+                                    <th style="width:14%;">Date &amp; Time</th>
+                                    <th style="width:28%;">Observation</th>
+                                    <th style="width:18%;">Change in Medicine</th>
+                                    <th style="width:18%;">Change in Procedure</th>
+                                    <th>Name &amp; Sign of Consultant</th>
+                                </tr></thead>
+                                <tbody>
+                                <t t-foreach="page" t-as="l"><tr>
+                                    <td class="cr-c" t-out="o._fmt_dt(l.observed_at)"/>
+                                    <td class="cr-pre" t-out="l.observation or ''"/>
+                                    <td class="cr-pre" t-out="l.medicine_change or ''"/>
+                                    <td class="cr-pre" t-out="l.procedure_change or ''"/>
+                                    <td t-out="l.consultant_id.name or ''"/>
+                                </tr></t>
+                                <t t-foreach="range(5 - len(page))" t-as="_b"><tr><td/><td/><td/><td/><td/></tr></t>
+                                </tbody>
+                            </table>
+                            <t t-set="footer_one_line" t-value="True"/>
+                            <t t-call="santhigiri_case_records.report_footer"/>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_patient_education" model="ir.actions.report">
+        <field name="name">Patient &amp; Family Education Record</field>
+        <field name="model">santhigiri.patient.education</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_patient_education</field>
+        <field name="report_file">santhigiri_case_records.report_patient_education</field>
+        <field name="print_report_name">'Patient Education - %s' % (object.patient_id.name or object.name)</field>
+        <field name="binding_model_id" ref="model_santhigiri_patient_education"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet"/>
+    </record>
+
+    <template id="report_patient_education">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="santhigiri_case_records.report_styles"/>
+                    <style>
+                        .pfe td { height: 4.8mm; font-size: 8.2pt; line-height: 1.2; padding: 0.4mm 1.4mm !important; }
+                        .pfe th { text-align: left; vertical-align: top; font-size: 8pt; line-height: 1.2; }
+                        .pfe td.pfe-sec { font-weight: bold; }
+                    </style>
+                    <div class="cr-page" t-att-style="'' if o_last else 'page-break-after: always;'">
+                        <t t-set="title" t-value="'Patient &amp; Family Education Record'"/>
+                        <t t-call="santhigiri_case_records.report_header"/>
+                        <table class="cr-info"><tr>
+                            <td class="cr-lbl">Name :</td>
+                            <td class="cr-fill" style="width:40%;"><t t-out="o.patient_id.name or ''"/></td>
+                            <td class="cr-lbl">&#160;ID No. :</td>
+                            <td class="cr-fill" style="width:20%;"><t t-out="o.uhid_no or ''"/></td>
+                            <td class="cr-lbl">&#160;IP No. :</td>
+                            <td class="cr-fill"><t t-out="o.ip_no or ''"/></td>
+                        </tr></table>
+                        <table class="cr-info"><tr>
+                            <td class="cr-lbl">Age :</td>
+                            <td class="cr-fill" style="width:8%;"><t t-out="o.age or ''"/></td>
+                            <td class="cr-lbl">&#160;Sex :</td>
+                            <td class="cr-fill" style="width:10%;"><t t-out="o._sel_label('gender')"/></td>
+                            <td class="cr-lbl">&#160;Dept./Unit :</td>
+                            <td class="cr-fill" style="width:35%;"><t t-out="o.department_id.name or ''"/></td>
+                            <td class="cr-lbl">&#160;Date :</td>
+                            <td class="cr-fill"><t t-out="o.date.strftime('%d/%m/%Y') if o.date else ''"/></td>
+                        </tr></table>
+                        <table class="cr-grid pfe">
+                            <thead><tr>
+                                <th style="width:20%;">Education Needs</th>
+                                <th style="width:11%;">Date</th>
+                                <th style="width:31%;">Information Given</th>
+                                <th style="width:17%;">Response (Understand &amp; Agreed/ Unable to learn/ Understand &amp; Not agreed)</th>
+                                <th>Name &amp; Sign of patient / bystander (with relationship to patient)</th>
+                            </tr></thead>
+                            <tbody>
+                            <t t-foreach="o._get_print_sections()" t-as="sec">
+                                <tr>
+                                    <td class="pfe-sec" t-out="sec['title']"/>
+                                    <td/>
+                                    <td t-out="sec['staff']"/>
+                                    <td/><td/>
+                                </tr>
+                                <t t-foreach="sec['rows']" t-as="row">
+                                    <t t-set="l" t-value="row[1]"/>
+                                    <tr>
+                                        <td/>
+                                        <td class="cr-c" t-out="l.date.strftime('%d/%m/%y') if l and l.date else ''"/>
+                                        <td class="cr-pre"><t t-if="row[0]"><span t-att-style="'font-weight:bold;' if row[0].startswith('Modifications') else None" t-out="row[0]"/><t t-if="l and l.information"><br/></t></t><t t-out="l.information if l else ''"/></td>
+                                        <td t-out="dict(l._fields['response'].selection).get(l.response, '') if l else ''"/>
+                                        <td t-out="l.signed_by or '' if l else ''"/>
+                                    </tr>
+                                </t>
+                            </t>
+                            </tbody>
+                        </table>
+                        <t t-call="santhigiri_case_records.report_footer"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_panchakarma_assessment" model="ir.actions.report">
+        <field name="name">Panchakarma Pre-Assessment Chart</field>
+        <field name="model">santhigiri.panchakarma.assessment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_panchakarma_assessment</field>
+        <field name="report_file">santhigiri_case_records.report_panchakarma_assessment</field>
+        <field name="print_report_name">'Panchakarma Pre-Assessment - %s' % (object.patient_id.name or object.name)</field>
+        <field name="binding_model_id" ref="model_santhigiri_panchakarma_assessment"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet"/>
+    </record>
+
+    <template id="report_panchakarma_assessment">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="santhigiri_case_records.report_styles"/>
+                    <style>
+                        .pka td { height: 9mm; vertical-align: middle; font-size: 9.5pt; }
+                        .pka td.cr-label { width: 22%; }
+                        .pka-sec { font-weight: bold; margin: 6mm 0 1mm 0; }
+                    </style>
+                    <div class="cr-page" t-att-style="'' if o_last else 'page-break-after: always;'">
+                        <t t-set="title" t-value="'Panchakarma Pre-Assessment Chart'"/>
+                        <t t-call="santhigiri_case_records.report_header"/>
+                        <table class="cr-info"><tr>
+                            <td class="cr-lbl">Form No : <t t-out="o.form_no"/></td>
+                            <td style="width:45%;"/>
+                            <td class="cr-lbl" style="text-align:right;">Date &amp; Time :</td>
+                            <td class="cr-fill" style="width:24%;"><t t-out="o._fmt_dt(o.assessed_at, 'dd/MM/yyyy hh:mm a')"/></td>
+                        </tr></table>
+                        <table class="cr-grid pka">
+                            <tr><td class="cr-label">Name</td><td t-out="o.patient_id.name or ''"/>
+                                <td class="cr-label">UHID No.</td><td t-out="o.uhid_no or ''"/></tr>
+                            <tr><td class="cr-label">Age / Sex</td><td><t t-out="o.age or ''"/> / <t t-out="o._sel_label('gender')"/></td>
+                                <td class="cr-label">IP No.</td><td t-out="o.ip_no or ''"/></tr>
+                            <tr><td class="cr-label">Consulting Physician</td><td t-out="o.consultant_id.name or ''"/>
+                                <td class="cr-label">Diagnosis (Ayurveda)</td><td t-out="o.diagnosis_id.name or ''"/></tr>
+                            <tr><td class="cr-label">Planned Panchakarma</td><td t-out="o.procedure_id.name or ''"/>
+                                <td class="cr-label">Duration of Treatment</td><td t-out="o.duration or ''"/></tr>
+                        </table>
+                        <div class="pka-sec">1. General Condition</div>
+                        <table class="cr-grid pka" style="margin-top:0;">
+                            <tr><td class="cr-label">Pulse (bpm)</td><td t-out="o.pulse or ''"/>
+                                <td class="cr-label">BP (mmHg)</td><td t-out="o.bp or ''"/></tr>
+                            <tr><td class="cr-label">Temperature (&#176;F)</td><td t-out="o.temperature or ''"/>
+                                <td class="cr-label">Respiration (per min)</td><td t-out="o.respiration or ''"/></tr>
+                        </table>
+                        <div class="pka-sec">2. Fitness Status</div>
+                        <div>
+                            <span t-attf-class="cr-choice #{'cr-choice-on' if o.fitness == 'fit' else ''}">Fit</span> /
+                            <span t-attf-class="cr-choice #{'cr-choice-on' if o.fitness == 'unfit' else ''}">Unfit</span>
+                        </div>
+                        <div class="pka-sec">3. Remarks</div>
+                        <div class="cr-pre" style="min-height:30mm; border-bottom:1px solid #222;" t-out="o.remarks or ''"/>
+                        <table class="cr-grid pka" style="margin-top:10mm;">
+                            <thead><tr><th style="width:30%;"/><th>Name</th><th style="width:30%;">Signature</th></tr></thead>
+                            <tr><td class="cr-label">Physician</td><td t-out="o.physician_id.name or ''"/><td/></tr>
+                        </table>
+                        <t t-call="santhigiri_case_records.report_footer"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -43,5 +43,41 @@
             <field name="prefix">CAPA/</field>
             <field name="padding">4</field>
         </record>
+        <record id="seq_doctor_observation" model="ir.sequence">
+            <field name="name">Doctor's Observation Sheet</field>
+            <field name="code">santhigiri.doctor.observation</field>
+            <field name="prefix">DOS/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_patient_education" model="ir.sequence">
+            <field name="name">Patient &amp; Family Education</field>
+            <field name="code">santhigiri.patient.education</field>
+            <field name="prefix">PFE/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_admission_consent" model="ir.sequence">
+            <field name="name">Consent for Admission</field>
+            <field name="code">santhigiri.admission.consent</field>
+            <field name="prefix">ADC/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_panchakarma_consent" model="ir.sequence">
+            <field name="name">Panchakarma Consent</field>
+            <field name="code">santhigiri.panchakarma.consent</field>
+            <field name="prefix">PKC/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_general_consent" model="ir.sequence">
+            <field name="name">General Consent</field>
+            <field name="code">santhigiri.general.consent</field>
+            <field name="prefix">GC/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_panchakarma_assessment" model="ir.sequence">
+            <field name="name">Panchakarma Pre-Assessment</field>
+            <field name="code">santhigiri.panchakarma.assessment</field>
+            <field name="prefix">PKA/</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

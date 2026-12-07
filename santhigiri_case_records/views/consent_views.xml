@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_admission_consent_form" model="ir.ui.view">
+        <field name="name">santhigiri.admission.consent.form</field>
+        <field name="model">santhigiri.admission.consent</field>
+        <field name="arch" type="xml">
+            <form string="Consent for Admission">
+                <header>
+                    <button name="%(action_report_admission_consent)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="admission_date"/>
+                            <field name="consenting_person"/>
+                            <field name="relationship" invisible="not consenting_person"/>
+                        </group>
+                    </group>
+                    <group string="Consented points (untick a point the patient refuses)">
+                        <field name="consent_general_care_investigations"/>
+                        <field name="consent_assistants_staff"/>
+                        <field name="consent_tissue_disposal"/>
+                        <field name="consent_publication_education"/>
+                        <field name="consent_hospital_transfer"/>
+                    </group>
+                    <group>
+                        <group string="Patient / Patient's representative">
+                            <field name="signer_1_name"/>
+                            <field name="signer_1_at"/>
+                        </group>
+                        <group string="Admission Staff">
+                            <field name="signer_2_id" options="{'no_create': True}"/>
+                            <field name="signer_2_at"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_admission_consent_list" model="ir.ui.view">
+        <field name="name">santhigiri.admission.consent.list</field>
+        <field name="model">santhigiri.admission.consent</field>
+        <field name="arch" type="xml">
+            <list string="Consent for Admission">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="ip_no"/>
+                <field name="admission_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_admission_consent" model="ir.actions.act_window">
+        <field name="name">Consent for Admission</field>
+        <field name="res_model">santhigiri.admission.consent</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_panchakarma_consent_form" model="ir.ui.view">
+        <field name="name">santhigiri.panchakarma.consent.form</field>
+        <field name="model">santhigiri.panchakarma.consent</field>
+        <field name="arch" type="xml">
+            <form string="Informed Consent for Panchakarma / Parasurgical Procedures">
+                <header>
+                    <button name="%(action_report_panchakarma_consent)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="ip_no"/>
+                            <field name="consent_at"/>
+                            <field name="consultant_id"/>
+                            <field name="physician_id" options="{'no_create': True}"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="procedure_id" options="{'no_create': True}"/>
+                            <field name="duration"/>
+                        </list>
+                    </field>
+                    <group string="Explained to the patient">
+                        <group>
+                            <field name="point_1"/>
+                            <field name="point_2"/>
+                            <field name="point_3"/>
+                            <field name="point_4"/>
+                            <field name="attachment_sheets" invisible="not point_4"/>
+                            <field name="point_5"/>
+                        </group>
+                        <group>
+                            <field name="point_6"/>
+                            <field name="point_7"/>
+                            <field name="point_8"/>
+                            <field name="point_9"/>
+                            <field name="guardian_name"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_panchakarma_consent_list" model="ir.ui.view">
+        <field name="name">santhigiri.panchakarma.consent.list</field>
+        <field name="model">santhigiri.panchakarma.consent</field>
+        <field name="arch" type="xml">
+            <list string="Panchakarma Consent">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="ip_no"/>
+                <field name="physician_id"/>
+                <field name="consent_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_panchakarma_consent" model="ir.actions.act_window">
+        <field name="name">Informed Consent - Panchakarma / Parasurgical</field>
+        <field name="res_model">santhigiri.panchakarma.consent</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_general_consent_form" model="ir.ui.view">
+        <field name="name">santhigiri.general.consent.form</field>
+        <field name="model">santhigiri.general.consent</field>
+        <field name="arch" type="xml">
+            <form string="General Consent">
+                <header>
+                    <button name="%(action_report_general_consent)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="patient_id" options="{'no_create': True}" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="consent_at"/>
+                            <field name="doctor_id" options="{'no_create': True}"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Patient">
+                            <field name="patient_signature" widget="signature"/>
+                        </group>
+                        <group string="Witness / Relative">
+                            <field name="witness_name"/>
+                            <field name="witness_signature" widget="signature"/>
+                        </group>
+                    </group>
+                    <group string="Translator (if applicable)">
+                        <group>
+                            <field name="translator_name"/>
+                            <field name="translator_at"/>
+                        </group>
+                        <group>
+                            <field name="translator_signature" widget="signature"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_general_consent_list" model="ir.ui.view">
+        <field name="name">santhigiri.general.consent.list</field>
+        <field name="model">santhigiri.general.consent</field>
+        <field name="arch" type="xml">
+            <list string="General Consent">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="consent_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_general_consent" model="ir.actions.act_window">
+        <field name="name">General Consent</field>
+        <field name="res_model">santhigiri.general.consent</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
