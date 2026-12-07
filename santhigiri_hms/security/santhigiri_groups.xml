@@ -99,4 +99,11 @@
         <field name="name">Hide Menu for Specific Company</field>
     </record>
 
+    <record id="hospital_appointment_rule_company" model="ir.rule">
+        <field name="name">Hospital Appointment Multi-Company</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
 </odoo>

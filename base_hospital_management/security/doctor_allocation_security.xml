@@ -24,10 +24,24 @@
         <!--        Multi company rule for doctor allocation records-->
         <record id="doctor_allocation_rule_company" model="ir.rule">
             <field name="name">Doctor Allocation Rule Company</field>
-            <field name="model_id" ref="model_doctor_slot"/>
+            <field name="model_id" ref="model_doctor_allocation"/>
             <field name="domain_force">
                 ['|',('company_id','=',False),('company_id', 'in', company_ids)]
             </field>
+        </record>
+
+        <record id="hospital_department_rule_company" model="ir.rule">
+            <field name="name">Hospital Department Rule Company</field>
+            <field name="model_id" ref="model_hospital_department"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="inpatient_surgery_rule_company" model="ir.rule">
+            <field name="name">Inpatient Surgery Rule Company</field>
+            <field name="model_id" ref="model_inpatient_surgery"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
         </record>
     </data>
 </odoo>
