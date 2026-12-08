@@ -7,3 +7,7 @@ from . import nurse_daily_notes
 from . import nurse_daily_record
 from . import vital_chart
 from . import infection_control
+from . import doctor_observation
+from . import patient_education
+from . import consent
+from . import panchakarma_assessment

@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_consent_styles">
+        <style>
+            .cs-body { font-size: 10pt; line-height: 1.55; text-align: justify; }
+            .cs-body ol { padding-left: 6mm; margin: 0; }
+            .cs-body li { margin-bottom: 2.6mm; padding-left: 1mm; }
+            .cs-body p { margin: 0 0 2.6mm 0; }
+            .cs-refused { text-decoration: line-through; }
+            .cs-blank { display: inline-block; min-width: 45mm; border-bottom: 1px solid #222; text-align: center; line-height: 1.2; }
+            .cs-tick { display: inline-block; width: 3.4mm; height: 3.4mm; border: 1px solid #222; font-size: 8pt;
+                       line-height: 3.4mm; text-align: center; margin-right: 1.5mm; vertical-align: middle; }
+            .cs-sign td { height: 9mm; vertical-align: middle; font-size: 9.5pt; }
+            .cs-sign img { max-height: 11mm; max-width: 45mm; }
+        </style>
+    </template>
+
+    <record id="action_report_admission_consent" model="ir.actions.report">
+        <field name="name">Consent for Admission</field>
+        <field name="model">santhigiri.admission.consent</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_admission_consent</field>
+        <field name="report_file">santhigiri_case_records.report_admission_consent</field>
+        <field name="print_report_name">'Consent for Admission - %s' % (object.patient_id.name or object.name)</field>
+        <field name="binding_model_id" ref="model_santhigiri_admission_consent"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet"/>
+    </record>
+
+    <template id="report_admission_consent">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="santhigiri_case_records.report_styles"/>
+                    <t t-call="santhigiri_case_records.report_consent_styles"/>
+                    <div class="cr-page" t-att-style="'' if o_last else 'page-break-after: always;'">
+                        <t t-set="title" t-value="'Consent for Admission'"/>
+                        <t t-call="santhigiri_case_records.report_header"/>
+                        <table class="cr-info"><tr>
+                            <td class="cr-lbl">Patient Name :</td>
+                            <td class="cr-fill" style="width:55%;"><t t-out="o.patient_id.name or ''"/></td>
+                            <td class="cr-lbl">&#160;Date :</td>
+                            <td class="cr-fill"><t t-out="o.admission_date.strftime('%d/%m/%Y') if o.admission_date else ''"/></td>
+                        </tr></table>
+                        <table class="cr-info" style="margin-bottom:5mm;"><tr>
+                            <td class="cr-lbl">Age :</td>
+                            <td class="cr-fill" style="width:12%;"><t t-out="o.age or ''"/></td>
+                            <td class="cr-lbl">&#160;Sex : M</td>
+                            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'male'">&#10003;</t></span></td>
+                            <td class="cr-lbl">F</td>
+                            <td class="cr-box-td"><span class="cr-box"><t t-if="o.gender == 'female'">&#10003;</t></span></td>
+                            <td style="width:12%;"/>
+                            <td class="cr-lbl">ID No :</td>
+                            <td class="cr-fill"><t t-out="o.uhid_no or ''"/></td>
+                        </tr></table>
+                        <div class="cs-body">
+                            <ol>
+                                <li t-att-class="None if o.consent_general_care_investigations else 'cs-refused'">I, <span class="cs-blank" t-out="o.consenting_person or o.patient_id.name"/>, do hereby agree and give my full consent / authorization as an act of my own free will for me/my <span class="cs-blank" style="min-width:25mm;" t-out="o.relationship or ''"/> (relationship of patient) <span class="cs-blank" t-out="o.patient_id.name if o.consenting_person else ''"/> (name of patient&#8217;s) admission to Santhigiri Ayurveda Medical College by authorizing the hospital, concerned physicians, surgeons, nursing &amp; other healthcare staff to provide relevant care, and to conduct all necessary diagnostic, radiological, therapeutic procedures including withdrawal of blood for investigations and references as the attending doctors may deem necessary. I also consent to all necessary investigations. I also consent to administer necessary drugs, medications etc.</li>
+                                <li t-att-class="None if o.consent_assistants_staff else 'cs-refused'">I also hereby consent to use the assistants of Other Doctors, Hospital Residents, Nurses, House surgeons, other healthcare Staff etc. as deemed necessary by my Doctor</li>
+                                <li t-att-class="None if o.consent_tissue_disposal else 'cs-refused'">I further consent and agree the Hospital Authorities to dispose any tissues or body parts that may be removed in the course of my treatment at this Hospital</li>
+                                <li t-att-class="None if o.consent_publication_education else 'cs-refused'">I further consent and agree to the publication of my treatment for medical, scientific or educational purposes provided the pictures or the descriptive texts accompanying them do not reveal my identity.</li>
+                                <li t-att-class="None if o.consent_hospital_transfer else 'cs-refused'">I further consent and agree to being transferred to any other Hospital, as considered fit by my Doctor, during any course of the treatment, if my Doctors feel that it is essential for my recovery.</li>
+                                <li>I further say that I have informed the Doctor of all my previous illnesses, allergies, drug reactions, surgical procedures and all other facts relevant to my treatment. I shall not hold the Hospital or the Doctor responsible for the consequences, which may arise due to any non-disclosure of any information that might be relevant in providing treatment.</li>
+                                <li>I have fully understood the rules &amp; regulations of the Hospital and I agree to abide by the same.</li>
+                                <li>The above has been explained in the language known to me, got chances for clarification of my doubts and I have fully understood the same and I am signing this consent by my own free will and in a fully alert state of mind.</li>
+                            </ol>
+                            <p>I am aware that I have the right to refuse the points 1, 2, 3,4 &amp; 5 and if I have refused any of them, I will be crossed them and signed over it</p>
+                        </div>
+                        <table class="cr-grid cs-sign">
+                            <thead><tr>
+                                <th style="width:26%;"/><th>Name</th><th style="width:22%;">Signature</th>
+                                <th style="width:13%;">Date</th><th style="width:12%;">Time</th>
+                            </tr></thead>
+                            <tr>
+                                <td>Patient / Patient&#8217;s representative</td>
+                                <td t-out="o.signer_1_name or ''"/><td/>
+                                <td class="cr-c" t-out="o._fmt_dt(o.signer_1_at, 'dd/MM/yyyy')"/>
+                                <td class="cr-c" t-out="o._fmt_dt(o.signer_1_at, 'hh:mm a')"/>
+                            </tr>
+                            <tr>
+                                <td>Admission Staff</td>
+                                <td t-out="o.signer_2_id.name or ''"/><td/>
+                                <td class="cr-c" t-out="o._fmt_dt(o.signer_2_at, 'dd/MM/yyyy')"/>
+                                <td class="cr-c" t-out="o._fmt_dt(o.signer_2_at, 'hh:mm a')"/>
+                            </tr>
+                        </table>
+                        <t t-call="santhigiri_case_records.report_footer"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_panchakarma_consent" model="ir.actions.report">
+        <field name="name">Informed Consent - Panchakarma / Parasurgical</field>
+        <field name="model">santhigiri.panchakarma.consent</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_panchakarma_consent</field>
+        <field name="report_file">santhigiri_case_records.report_panchakarma_consent</field>
+        <field name="print_report_name">'Panchakarma Consent - %s' % (object.patient_id.name or object.name)</field>
+        <field name="binding_model_id" ref="model_santhigiri_panchakarma_consent"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet"/>
+    </record>
+
+    <template id="report_panchakarma_consent">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="santhigiri_case_records.report_styles"/>
+                    <t t-call="santhigiri_case_records.report_consent_styles"/>
+                    <t t-set="procedures" t-value="', '.join('%s (%s)' % (l.procedure_id.name, l.duration) if l.duration else l.procedure_id.name for l in o.line_ids)"/>
+                    <div class="cr-page" t-att-style="'' if o_last else 'page-break-after: always;'">
+                        <t t-set="title" t-value="'Informed Consent for Panchakarma/ Parasurgical/ Therapeutic Procedures'"/>
+                        <t t-set="title_class" t-value="'cr-title-plain'"/>
+                        <t t-call="santhigiri_case_records.report_header"/>
+                        <div class="cr-formno">Form No : <t t-out="o.form_no"/></div>
+                        <table class="cr-grid cs-sign" style="margin-bottom:4mm;">
+                            <tr>
+                                <td>Name: <t t-out="o.patient_id.name or ''"/></td>
+                                <td>ID No: <t t-out="o.uhid_no or ''"/></td>
+                                <td>IP No: <t t-out="o.ip_no or ''"/></td>
+                                <td>Date: <t t-out="o._fmt_dt(o.consent_at, 'dd/MM/yyyy')"/></td>
+                            </tr>
+                            <tr>
+                                <td>Consultant: <t t-out="o.consultant_id.name or ''"/></td>
+                                <td>Age: <t t-out="o.age or ''"/></td>
+                                <td>Sex: <t t-out="o._sel_label('gender')"/></td>
+                                <td>Time: <t t-out="o._fmt_dt(o.consent_at, 'hh:mm a')"/></td>
+                            </tr>
+                        </table>
+                        <div class="cs-body">
+                            <ol>
+                                <li><span class="cs-tick"><t t-if="o.point_1">&#10003;</t></span>I voluntarily request my physician Dr. <span class="cs-blank" t-out="o.physician_id.name or ''"/>, associates, <i>Paricharakas</i> and other health care providers as is deemed necessary, to treat my condition with the panchakarma/Parasurgical/therapeutic procedures which has been explained to me as: <span class="cs-blank" style="min-width:80mm;" t-out="procedures"/></li>
+                                <li><span class="cs-tick"><t t-if="o.point_2">&#10003;</t></span>The nature of my condition, the nature of the Panchakarma/Parasurgical/ Therapeutic procedure to be done, and the nature and degree of risks and benefits associated with undergoing and in abstaining from the above mentioned procedure have been explained to me, to my satisfaction, by my physician. It has been explained to me that during the course of procedure unforeseen conditions may be revealed that necessitate the extension of the original procedure (s) or shift to different procedure(s).</li>
+                                <li><span class="cs-tick"><t t-if="o.point_3">&#10003;</t></span>Alternatives to the present procedure and the nature and degree of risks and benefits associated with each of those alternatives have been explained to me by my physician and I have decided to have this procedure instead of any of those alternatives.</li>
+                                <li><span class="cs-tick"><t t-if="o.point_4">&#10003;</t></span>I am aware that, there may be risks and hazards continuing in my present condition without treatment even though there are risks and hazards related to the performance of the surgical/Parasurgical/Therapeutic procedures planned for me. I realize that the Surgical/ Parasurgical/Therapeutic procedures is potential for, infection, blood loss, allergies..etc in some cases. I also realise that other specific risks which are mentioned in the attachment sheet(s) <span class="cs-blank" style="min-width:15mm;" t-out="o.attachment_sheets or ''"/> (Numbers of attachment sheets or write N.A if nothing) may occur in connection with this particular procedure.</li>
+                                <li><span class="cs-tick"><t t-if="o.point_5">&#10003;</t></span>I have been informed that, with any procedure there is possibility of unexpected complications, and hence guarantees or promises cannot be made to me concerning the results of any procedure or treatment.</li>
+                                <li><span class="cs-tick"><t t-if="o.point_6">&#10003;</t></span>I consent the hospital authority for disposal of any body parts which may be removed from me and I also authorize the hospital to use and retain such body parts for further pathological diagnosis and any other scientific /educational use.</li>
+                                <li><span class="cs-tick"><t t-if="o.point_7">&#10003;</t></span>I authorize the presence, assistance and training of medical/ Nursing/Paramedical students to the procedure room, as is approved by my physician.</li>
+                                <li><span class="cs-tick"><t t-if="o.point_8">&#10003;</t></span>I consent to take photograph or video of my suggested procedures for medical/ scientific/educational purpose so long as my identity is not revealed by the picture or description accompanying them.</li>
+                                <li>I understand that I have the right to withhold/refuse permission for items (3, 6, 7 &amp; 8) enumerated above. If I withhold my permission for any item, I have crossed them out and signed my initials. Otherwise, I have authorized them.</li>
+                                <li><span class="cs-tick"><t t-if="o.point_9">&#10003;</t></span>I do hereby consent to undergo blood test for various purposes including HIV testing if necessary. The information regarding HIV/AIDS is provided to me.</li>
+                                <li>I certify that I have read and fully understand the contents of this form, I have been given the opportunity to ask questions and have received satisfactory answers, and that all blanks and statements requiring insertion or completion were filled in before I signed below.</li>
+                            </ol>
+                        </div>
+                        <table class="cr-grid cs-sign">
+                            <thead><tr><th style="width:9%;">Sl. No</th><th>Procedure with Duration</th><th style="width:38%;">Signature of patient/guardian*</th></tr></thead>
+                            <t t-foreach="o.line_ids" t-as="l"><tr>
+                                <td class="cr-c" t-out="l_index + 1"/>
+                                <td><t t-out="l.procedure_id.name"/><t t-if="l.duration"> - <t t-out="l.duration"/></t></td>
+                                <td t-out="o.guardian_name or ''"/>
+                            </tr></t>
+                            <t t-foreach="range(max(0, 6 - len(o.line_ids)))" t-as="_b"><tr><td/><td/><td/></tr></t>
+                        </table>
+                        <div class="cs-body" style="margin-top:4mm; page-break-inside:avoid;">
+                            <p>*If the patient is unable to sign or is a minor, fill the following:</p>
+                            <p>Patient is a minor (<span class="cs-blank" style="min-width:12mm;"/> months/years of age), and or is unable to sign because <span class="cs-blank" style="min-width:60mm;"/></p>
+                            <table class="cr-info">
+                                <tr><td class="cr-lbl">Name Legal guardian /next of kin /health care agent :</td><td class="cr-fill" t-out="o.guardian_name or ''"/></tr>
+                                <tr><td class="cr-lbl">Signature of Legal guardian /next of kin /health care agent :</td><td class="cr-fill"/></tr>
+                                <tr><td class="cr-lbl">Relationship :</td><td class="cr-fill"/></tr>
+                                <tr><td class="cr-lbl">Name Witness :</td><td class="cr-fill"/></tr>
+                                <tr><td class="cr-lbl">Signature Witness :</td><td class="cr-fill"/></tr>
+                                <tr><td class="cr-lbl">Date / Time :</td><td class="cr-fill"/></tr>
+                            </table>
+                        </div>
+                        <div class="cs-body" style="margin-top:4mm;">
+                            <p>I have explained to the patient (or legal guardian or next of kin (Name and Relationship) <span class="cs-blank" t-out="o.guardian_name or ''"/> the nature of the patient&#8217;s condition, the nature of procedure to be performed, and the nature and degree of risk and benefits associated with each of those alternatives. All of the above plus the knowledge of untoward complications are understood by the patient / guardian.</p>
+                        </div>
+                        <table class="cr-grid cs-sign">
+                            <thead><tr><th style="width:9%;">Sl. No</th><th>Procedure with Duration</th><th style="width:38%;">Name &amp; Signature of physician</th></tr></thead>
+                            <t t-foreach="o.line_ids" t-as="l"><tr>
+                                <td class="cr-c" t-out="l_index + 1"/>
+                                <td><t t-out="l.procedure_id.name"/><t t-if="l.duration"> - <t t-out="l.duration"/></t></td>
+                                <td t-out="o.physician_id.name or ''"/>
+                            </tr></t>
+                            <t t-foreach="range(max(0, 4 - len(o.line_ids)))" t-as="_b"><tr><td/><td/><td/></tr></t>
+                        </table>
+                        <div class="cs-body" style="margin-top:4mm; page-break-inside:avoid;">
+                            <p>If translator service is utilized: I have clearly informed the disease and procedure and other related details to the patient as informed by the Doctor and translated the above details to the patient in <span class="cs-blank" style="min-width:30mm;"/> language known to him/her.</p>
+                            <table class="cr-grid cs-sign">
+                                <thead><tr><th style="width:20%;">Date</th><th style="width:20%;">Time</th><th>Name &amp; Signature of Translator</th></tr></thead>
+                                <tr><td/><td/><td/></tr>
+                            </table>
+                        </div>
+                        <t t-call="santhigiri_case_records.report_footer"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_general_consent" model="ir.actions.report">
+        <field name="name">General Consent</field>
+        <field name="model">santhigiri.general.consent</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_general_consent</field>
+        <field name="report_file">santhigiri_case_records.report_general_consent</field>
+        <field name="print_report_name">'General Consent - %s' % (object.patient_id.name or object.name)</field>
+        <field name="binding_model_id" ref="model_santhigiri_general_consent"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet"/>
+    </record>
+
+    <template id="report_general_consent">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="santhigiri_case_records.report_styles"/>
+                    <t t-call="santhigiri_case_records.report_consent_styles"/>
+                    <t t-set="p" t-value="o.patient_id"/>
+                    <style>
+                        .gc .cr-info td { height: 7.5mm; }
+                        .gc .cr-info td.gc-lbl { width: 24%; }
+                    </style>
+                    <div class="cr-page gc" t-att-style="'' if o_last else 'page-break-after: always;'">
+                        <t t-set="title" t-value="'General Consent'"/>
+                        <t t-call="santhigiri_case_records.report_header"/>
+                        <div class="cr-formno" style="margin-top:4mm;">Form No : <t t-out="o.form_no"/></div>
+                        <table class="cr-info"><tr><td class="cr-lbl gc-lbl">Patient&#8217;s Name :</td><td class="cr-fill" t-out="p.name or ''"/></tr></table>
+                        <table class="cr-info"><tr><td class="cr-lbl gc-lbl">Age :</td><td class="cr-fill" t-out="o.age or ''"/></tr></table>
+                        <table class="cr-info"><tr><td class="cr-lbl gc-lbl">Sex :</td><td class="cr-fill" t-out="o._sel_label('gender')"/></tr></table>
+                        <table class="cr-info"><tr><td class="cr-lbl gc-lbl">Address :</td><td class="cr-fill" t-out="', '.join(x for x in (p.street, p.street2) if x)"/></tr></table>
+                        <table class="cr-info"><tr><td class="cr-lbl gc-lbl"/><td class="cr-fill" t-out="', '.join(x for x in (p.city, p.state_id.name) if x)"/></tr></table>
+                        <table class="cr-info"><tr>
+                            <td class="cr-lbl gc-lbl"/><td class="cr-fill" style="width:50%;"/>
+                            <td class="cr-lbl">&#160;Pin code :</td><td class="cr-fill" t-out="p.zip or ''"/>
+                        </tr></table>
+                        <table class="cr-info" style="margin-bottom:10mm;"><tr>
+                            <td class="cr-lbl gc-lbl">Date :</td>
+                            <td class="cr-fill" style="width:13%;" t-out="o._fmt_dt(o.consent_at, 'dd/MM/yyyy')"/>
+                            <td class="cr-lbl">&#160;Time :</td>
+                            <td class="cr-fill" style="width:12%;" t-out="o._fmt_dt(o.consent_at, 'hh:mm a')"/>
+                            <td class="cr-lbl">&#160;Doctor&#8217;s Name :</td>
+                            <td class="cr-fill" t-out="o.doctor_id.name or ''"/>
+                        </tr></table>
+                        <div class="cs-body">
+                            <p>I <span class="cs-blank" style="min-width:55mm;" t-out="p.name or ''"/> do hereby agree to undergo the consultation and examination by the doctors in this hospital and also agree to undergo /perform the treatments intimated by them for me.</p>
+                            <p>I have fully understood the rules and regulations of the hospital which are displayed at the reception and do agree to follow the same.</p>
+                            <p>I agree not to create any damage to the resources &amp; equipments in this hospital and agree to pay compensation, if any such things happen.</p>
+                            <p>I do not use or promote any narcotic drugs, including alcohol and tobacco inside the hospital campus and will not misbehave with the staff and others in any means.</p>
+                            <p>I do agree to pay the bill.</p>
+                        </div>
+                        <table class="cr-info cs-sign" style="margin-top:6mm;">
+                            <tr><td class="cr-lbl" style="width:42%;">Name and Signature of the patient :</td>
+                                <td class="cr-fill"><t t-out="p.name or ''"/> <img t-if="o.patient_signature" t-att-src="image_data_uri(o.patient_signature)"/></td></tr>
+                            <tr><td class="cr-lbl">Name and Signature of the witness/ relative :</td>
+                                <td class="cr-fill"><t t-out="o.witness_name or ''"/> <img t-if="o.witness_signature" t-att-src="image_data_uri(o.witness_signature)"/></td></tr>
+                        </table>
+                        <div class="cs-body" style="margin-top:12mm;">
+                            <div>Declaration by the Translator (If applicable)</div>
+                            <p>I do hereby declare that I have translated the above content to the best of my knowledge and belief.</p>
+                        </div>
+                        <table class="cr-info cs-sign">
+                            <tr><td class="cr-lbl" style="width:42%;">Name &amp; Signature of the Translator :</td>
+                                <td class="cr-fill"><t t-out="o.translator_name or ''"/> <img t-if="o.translator_signature" t-att-src="image_data_uri(o.translator_signature)"/></td></tr>
+                            <tr><td class="cr-lbl">Date &amp; Time :</td>
+                                <td class="cr-fill" t-out="o._fmt_dt(o.translator_at, 'dd/MM/yyyy hh:mm a')"/></tr>
+                        </table>
+                        <t t-call="santhigiri_case_records.report_footer"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

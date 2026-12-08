@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_panchakarma_assessment_form" model="ir.ui.view">
+        <field name="name">santhigiri.panchakarma.assessment.form</field>
+        <field name="model">santhigiri.panchakarma.assessment</field>
+        <field name="arch" type="xml">
+            <form string="Panchakarma Pre-Assessment Chart">
+                <header>
+                    <button name="%(action_report_panchakarma_assessment)d" type="action"
+                            string="Print" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
+                            <field name="uhid_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="assessed_at"/>
+                            <field name="consultant_id"/>
+                            <field name="form_no"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Treatment">
+                            <field name="diagnosis_id" options="{'no_create': True}"/>
+                            <field name="procedure_id" options="{'no_create': True}"/>
+                            <field name="duration"/>
+                        </group>
+                        <group string="General Condition">
+                            <field name="pulse"/>
+                            <field name="bp"/>
+                            <field name="temperature"/>
+                            <field name="respiration"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="fitness" widget="radio" options="{'horizontal': true}"/>
+                            <field name="physician_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="remarks"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_panchakarma_assessment_list" model="ir.ui.view">
+        <field name="name">santhigiri.panchakarma.assessment.list</field>
+        <field name="model">santhigiri.panchakarma.assessment</field>
+        <field name="arch" type="xml">
+            <list string="Panchakarma Pre-Assessment">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="procedure_id"/>
+                <field name="assessed_at"/>
+                <field name="fitness"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_panchakarma_assessment" model="ir.actions.act_window">
+        <field name="name">Panchakarma Pre-Assessment Chart</field>
+        <field name="res_model">santhigiri.panchakarma.assessment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
