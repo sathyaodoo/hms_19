@@ -386,6 +386,7 @@ class HospitalProcedureScheduleLine(models.Model):
     inpatient_id = fields.Many2one(related='schedule_id.inpatient_id', store=True, readonly=True)
 
     date = fields.Date(string='Date', required=True, default=fields.Date.today)
+    day_no = fields.Integer(string='Day', default=1, help='Procedure day number (e.g. Day 1, Day 2...)')
     start_time = fields.Selection(TIME_SLOTS, string='Start Time')
     end_time = fields.Selection(TIME_SLOTS, string='End Time')
     procedure_id = fields.Many2one('product.template', string='Procedure',
@@ -463,6 +464,39 @@ class HospitalProcedureScheduleLine(models.Model):
                         'schedule_line_id': line.id,
                     })
                     line.with_context(skip_tp_sync=True).write({'treatment_plan_id': plan.id})
+                # Also sync to OP/IP Procedures & Therapies (hospital.procedure.prescription)
+                if line.schedule_id and (line.schedule_id.outpatient_id or line.schedule_id.inpatient_id) and line.procedure_id:
+                    sched = line.schedule_id
+                    op = sched.outpatient_id
+                    ip = sched.inpatient_id
+                    patient = sched.patient_id or (op.patient_id if op else False) or (ip.patient_id if ip else False)
+                    if patient:
+                        domain = [('procedure_id', '=', line.procedure_id.id)]
+                        if op:
+                            domain.append(('outpatient_id', '=', op.id))
+                        else:
+                            domain.append(('inpatient_id', '=', ip.id))
+                        existing_presc = self.env['hospital.procedure.prescription'].search(domain, limit=1)
+                        line_date = line.date or fields.Date.today()
+                        if existing_presc:
+                            upd = {'no_of_sessions': (existing_presc.no_of_sessions or 0) + 1}
+                            if not existing_presc.end_date or line_date > existing_presc.end_date:
+                                upd['end_date'] = line_date
+                            existing_presc.write(upd)
+                        else:
+                            self.env['hospital.procedure.prescription'].create({
+                                'outpatient_id': op.id if op else False,
+                                'inpatient_id': ip.id if ip else False,
+                                'patient_id': patient.id,
+                                'doctor_id': sched.doctor_id.id if sched.doctor_id else False,
+                                'procedure_id': line.procedure_id.id,
+                                'no_of_sessions': 1,
+                                'start_date': line_date,
+                                'end_date': line_date,
+                                'site_location': line.location_site or '',
+                                'instructions': line.notes or '',
+                                'therapist_ids': [(6, 0, line.staff_ids.ids)],
+                            })
         return records
 
     def write(self, vals):

@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ══ MRD: File Issue Register ════════════════════════════════════════════ -->
+    <record id="view_mrd_file_issue_list" model="ir.ui.view">
+        <field name="name">hospital.mrd.file.issue.list</field>
+        <field name="model">hospital.mrd.file.issue</field>
+        <field name="arch" type="xml">
+            <list string="MRD File Issue Register">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="file_no"/>
+                <field name="issued_to_id"/>
+                <field name="department_id"/>
+                <field name="issue_date"/>
+                <field name="expected_return_date"/>
+                <field name="return_date"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'issued'"
+                       decoration-success="state == 'returned'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrd_file_issue_form" model="ir.ui.view">
+        <field name="name">hospital.mrd.file.issue.form</field>
+        <field name="model">hospital.mrd.file.issue</field>
+        <field name="arch" type="xml">
+            <form string="MRD File Issue">
+                <header>
+                    <button name="action_mark_returned" type="object" string="Mark Returned"
+                            class="btn-primary" invisible="state == 'returned'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="patient_id"/>
+                            <field name="uhid_no"/>
+                            <field name="file_no"/>
+                            <field name="purpose"/>
+                        </group>
+                        <group>
+                            <field name="issued_to_id"/>
+                            <field name="department_id"/>
+                            <field name="issue_date"/>
+                            <field name="expected_return_date"/>
+                            <field name="return_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="remarks"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mrd_file_issue" model="ir.actions.act_window">
+        <field name="name">File Issue Register</field>
+        <field name="res_model">hospital.mrd.file.issue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_mrd_root"
+              name="MRD"
+              parent="base_hospital_management.hospital_menu_root"
+              sequence="7"
+              groups="base_hospital_management.base_hospital_management_group_manager,base_hospital_management.base_hospital_management_group_receptionist,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_nurse"/>
+
+    <menuitem id="menu_mrd_file_issue"
+              name="File Issue Register"
+              parent="menu_mrd_root"
+              action="action_mrd_file_issue"
+              sequence="10"/>
+
+    <!-- ══ Maintenance & Operations ════════════════════════════════════════════ -->
+    <record id="view_maintenance_breakdown_list" model="ir.ui.view">
+        <field name="name">hospital.maintenance.breakdown.list</field>
+        <field name="model">hospital.maintenance.breakdown</field>
+        <field name="arch" type="xml">
+            <list string="Breakdown Register">
+                <field name="name"/>
+                <field name="equipment_name"/>
+                <field name="location"/>
+                <field name="department_id"/>
+                <field name="reported_by_id"/>
+                <field name="reported_date"/>
+                <field name="priority" widget="badge"
+                       decoration-danger="priority == 'high'"
+                       decoration-warning="priority == 'medium'"/>
+                <field name="assigned_to_id"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'open'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'resolved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_maintenance_breakdown_form" model="ir.ui.view">
+        <field name="name">hospital.maintenance.breakdown.form</field>
+        <field name="model">hospital.maintenance.breakdown</field>
+        <field name="arch" type="xml">
+            <form string="Breakdown Register">
+                <header>
+                    <button name="action_start_work" type="object" string="Start Work"
+                            class="btn-secondary" invisible="state != 'open'"/>
+                    <button name="action_resolve" type="object" string="Mark Resolved"
+                            class="btn-primary" invisible="state == 'resolved'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="equipment_name"/>
+                            <field name="location"/>
+                            <field name="department_id"/>
+                            <field name="priority"/>
+                        </group>
+                        <group>
+                            <field name="reported_by_id"/>
+                            <field name="reported_date"/>
+                            <field name="assigned_to_id"/>
+                            <field name="resolved_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="issue_description"/>
+                        <field name="action_taken"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_maintenance_stock_list" model="ir.ui.view">
+        <field name="name">hospital.maintenance.stock.list</field>
+        <field name="model">hospital.maintenance.stock</field>
+        <field name="arch" type="xml">
+            <list string="Maintenance Stock Register" editable="bottom">
+                <field name="name"/>
+                <field name="category"/>
+                <field name="uom"/>
+                <field name="opening_qty"/>
+                <field name="received_qty"/>
+                <field name="issued_qty"/>
+                <field name="balance_qty"/>
+                <field name="last_updated"/>
+                <field name="remarks"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_preventive_maintenance_list" model="ir.ui.view">
+        <field name="name">hospital.preventive.maintenance.list</field>
+        <field name="model">hospital.preventive.maintenance</field>
+        <field name="arch" type="xml">
+            <list string="Preventive Maintenance Schedule">
+                <field name="name"/>
+                <field name="location"/>
+                <field name="frequency"/>
+                <field name="last_service_date"/>
+                <field name="next_due_date"/>
+                <field name="responsible_id"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'overdue'"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'scheduled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_preventive_maintenance_form" model="ir.ui.view">
+        <field name="name">hospital.preventive.maintenance.form</field>
+        <field name="model">hospital.preventive.maintenance</field>
+        <field name="arch" type="xml">
+            <form string="Preventive Maintenance Schedule">
+                <header>
+                    <button name="action_mark_done" type="object" string="Mark Completed"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="location"/>
+                            <field name="frequency"/>
+                        </group>
+                        <group>
+                            <field name="last_service_date"/>
+                            <field name="next_due_date"/>
+                            <field name="responsible_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_maintenance_breakdown" model="ir.actions.act_window">
+        <field name="name">Breakdown Register</field>
+        <field name="res_model">hospital.maintenance.breakdown</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_maintenance_stock" model="ir.actions.act_window">
+        <field name="name">Maintenance Stock Register</field>
+        <field name="res_model">hospital.maintenance.stock</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_preventive_maintenance" model="ir.actions.act_window">
+        <field name="name">Preventive Maintenance Schedule</field>
+        <field name="res_model">hospital.preventive.maintenance</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_maintenance_root"
+              name="Maintenance &amp; Operations"
+              parent="base_hospital_management.hospital_menu_root"
+              sequence="10"
+              groups="base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_office_superintendent,santhigiri_hms.group_housekeeping,base_hospital_management.base_hospital_management_group_receptionist"/>
+
+    <menuitem id="menu_maintenance_breakdown"
+              name="Breakdown Register"
+              parent="menu_maintenance_root"
+              action="action_maintenance_breakdown"
+              sequence="10"/>
+
+    <menuitem id="menu_maintenance_stock"
+              name="Stock Register"
+              parent="menu_maintenance_root"
+              action="action_maintenance_stock"
+              sequence="20"/>
+
+    <menuitem id="menu_preventive_maintenance"
+              name="Preventive Maintenance Schedule"
+              parent="menu_maintenance_root"
+              action="action_preventive_maintenance"
+              sequence="30"/>
+</odoo>

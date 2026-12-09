@@ -110,6 +110,14 @@ class HospitalProcedurePrescription(models.Model):
                 ], limit=1)
                 if ass:
                     vals['assessment_id'] = ass.id
+            if not vals.get('patient_id') and vals.get('outpatient_id'):
+                op = self.env['hospital.outpatient'].browse(vals['outpatient_id'])
+                if op.patient_id:
+                    vals['patient_id'] = op.patient_id.id
+            if not vals.get('patient_id') and vals.get('inpatient_id'):
+                ip = self.env['hospital.inpatient'].browse(vals['inpatient_id'])
+                if ip.patient_id:
+                    vals['patient_id'] = ip.patient_id.id
             if not vals.get('doctor_id'):
                 doc = self.env['hr.employee'].search([], limit=1)
                 if doc:

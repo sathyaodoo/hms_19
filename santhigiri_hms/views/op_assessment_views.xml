@@ -75,9 +75,12 @@
                         <field name="complaint_duration"/>
                         <field name="presenting_complaints" nolabel="1" colspan="2"
                                placeholder="Presenting complaints and duration..."/>
-                        <field name="current_medication" nolabel="1" colspan="2"/>
-                        <field name="treatment_history" nolabel="1" colspan="2"/>
-                        <field name="investigations_recommended" nolabel="1" colspan="2"/>
+                        <field name="history_of_presenting_illness"/>
+                        <field name="physical_clinical_examination"/>
+                        <field name="current_medication"/>
+                        <field name="treatment_history"/>
+                        <field name="lab_investigations_notes"/>
+                        <field name="investigations_recommended"/>
                     </group>
 
                     <notebook>
@@ -147,6 +150,185 @@
                                            decoration-muted="status == 'scheduled'"/>
                                 </list>
                             </field>
+                        </page>
+
+                        <page string="Case Sheet" name="cs_case_sheet" invisible="assessment_type != 'inpatient'">
+                            <h5 class="fw-bold text-primary mt-2 mb-2">PRESENTING COMPLAINTS</h5>
+                            <field name="ip_complaint_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="sequence" string="Sr.No." widget="handle"/>
+                                    <field name="name" string="Complaint"/>
+                                    <field name="notes" string="Notes / Duration"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">MEDICAL HISTORY</h5>
+                            <field name="ip_history_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="name" string="Medical History"/>
+                                    <field name="notes" string="Notes"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">TREATMENT HISTORY</h5>
+                            <field name="ip_treatment_history_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="name" string="Treatment History"/>
+                                    <field name="notes" string="Notes"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">GENERAL EXAMINATIONS</h5>
+                            <field name="ip_general_exam_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="height"/>
+                                    <field name="weight"/>
+                                    <field name="build"/>
+                                    <field name="bp"/>
+                                    <field name="pulse"/>
+                                    <field name="temperature"/>
+                                    <field name="bowel"/>
+                                    <field name="appetite"/>
+                                    <field name="micturition"/>
+                                    <field name="sleep"/>
+                                    <field name="menstruation"/>
+                                    <field name="addictions"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">ROGA ROGI PAREEKSHA</h5>
+                            <field name="ip_roga_rogi_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="roga_pareeksha" string="Roga Pareeksha"/>
+                                    <field name="rogi_pareeksha" string="Rogi Pareeksha"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">SYSTEMIC EXAMINATIONS</h5>
+                            <field name="ip_systemic_exam_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="name" string="System"/>
+                                    <field name="notes" string="Notes"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">INVESTIGATION</h5>
+                            <field name="ip_investigation_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="name" string="Investigation"/>
+                                    <field name="notes"/>
+                                    <field name="impressions"/>
+                                    <field name="lab_report_filename" column_invisible="1"/>
+                                    <field name="lab_report" string="Lab Report" widget="binary" filename="lab_report_filename"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">PROVISIONAL DIAGNOSIS</h5>
+                            <field name="ip_diagnosis_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="name" string="Diagnosis"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">DISCHARGE MEDICINE</h5>
+                            <field name="ip_discharge_medicine_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="name" string="Medicine / Dosage"/>
+                                    <field name="timing"/>
+                                    <field name="food_timing"/>
+                                    <field name="no_of_days"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">ADVICES</h5>
+                            <field name="ip_advice_ids" readonly="state == 'confirmed'" class="mb-3">
+                                <list editable="bottom">
+                                    <field name="name" string="Advice"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+
+                            <h5 class="fw-bold text-primary mt-3 mb-2">CONDITION ON DISCHARGE</h5>
+                            <field name="ip_condition_on_discharge" readonly="state == 'confirmed'" class="mb-4"/>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+                                <h5 class="fw-bold text-primary m-0">
+                                    <i class="fa fa-bed me-2"/>TREATMENT PLAN &amp; PROCEDURE SCHEDULE
+                                </h5>
+                                <button name="action_open_procedure_schedule" type="object"
+                                        string="Open Case Sheet (Procedure Schedule)"
+                                        class="btn btn-outline-primary btn-sm"
+                                        icon="fa-calendar-check-o"/>
+                            </div>
+
+                            <group string="Schedule Procedure Session" class="mt-2">
+                                <group string="Timing &amp; Procedure">
+                                    <field name="quick_proc_date" string="Date" readonly="state == 'confirmed'"/>
+                                    <label for="quick_proc_start_time" string="Time Slot"/>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <field name="quick_proc_start_time" placeholder="Start Time" class="w-50" readonly="state == 'confirmed'"/>
+                                        <span class="text-muted fw-bold">to</span>
+                                        <field name="quick_proc_end_time" placeholder="End Time" class="w-50" readonly="state == 'confirmed'"/>
+                                    </div>
+                                    <field name="quick_proc_duration" string="Duration" placeholder="e.g. 45m" readonly="state == 'confirmed'"/>
+                                    <field name="quick_proc_procedure_id" string="Procedure"
+                                           context="{'default_is_procedure': True, 'default_type': 'service'}"
+                                           options="{'no_create': False, 'no_quick_create': False}"
+                                           placeholder="Select Procedure..." readonly="state == 'confirmed'"/>
+                                </group>
+                                <group string="Room, Staff &amp; Location">
+                                    <field name="quick_proc_room_id" string="Treatment Room" options="{'no_create': True}" placeholder="Select Room..." readonly="state == 'confirmed'"/>
+                                    <field name="quick_proc_staff_ids" widget="many2many_tags" string="Staff / Therapists" placeholder="Choose Staff..." readonly="state == 'confirmed'"/>
+                                    <field name="quick_proc_location" string="Location / Site" placeholder="e.g. All joints, Head, Back..." readonly="state == 'confirmed'"/>
+                                    <field name="quick_proc_notes" string="Clinical Notes" placeholder="e.g. E/A-HRIDAYARENJINI or instructions..." readonly="state == 'confirmed'"/>
+                                </group>
+                            </group>
+
+                            <group string="Medicines &amp; Consumables (Used in Session)">
+                                <group>
+                                    <label for="quick_proc_med_1" string="Medicine 1"/>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <field name="quick_proc_med_1"
+                                               context="{'default_medicine_ok': True, 'default_type': 'consu'}"
+                                               options="{'no_create': False, 'no_quick_create': False}"
+                                               placeholder="Medicine 1..." style="flex: 2;" readonly="state == 'confirmed'"/>
+                                        <field name="quick_proc_dose_1" placeholder="Dose (e.g. 10)" style="flex: 1;" readonly="state == 'confirmed'"/>
+                                        <field name="quick_proc_unit_1" placeholder="Unit (ml)" style="flex: 1;" readonly="state == 'confirmed'"/>
+                                    </div>
+                                    <label for="quick_proc_med_2" string="Medicine 2"/>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <field name="quick_proc_med_2"
+                                               context="{'default_medicine_ok': True, 'default_type': 'consu'}"
+                                               options="{'no_create': False, 'no_quick_create': False}"
+                                               placeholder="Medicine 2..." style="flex: 2;" readonly="state == 'confirmed'"/>
+                                        <field name="quick_proc_dose_2" placeholder="Dose" style="flex: 1;" readonly="state == 'confirmed'"/>
+                                        <field name="quick_proc_unit_2" placeholder="Unit" style="flex: 1;" readonly="state == 'confirmed'"/>
+                                    </div>
+                                    <label for="quick_proc_med_3" string="Medicine 3"/>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <field name="quick_proc_med_3"
+                                               context="{'default_medicine_ok': True, 'default_type': 'consu'}"
+                                               options="{'no_create': False, 'no_quick_create': False}"
+                                               placeholder="Medicine 3..." style="flex: 2;" readonly="state == 'confirmed'"/>
+                                        <field name="quick_proc_dose_3" placeholder="Dose" style="flex: 1;" readonly="state == 'confirmed'"/>
+                                        <field name="quick_proc_unit_3" placeholder="Unit" style="flex: 1;" readonly="state == 'confirmed'"/>
+                                    </div>
+                                </group>
+                                <group>
+                                    <div class="d-flex flex-column align-items-center justify-content-center h-100 p-3 bg-light rounded border text-center">
+                                        <p class="text-muted small mb-3">
+                                            Fill the session details above and click below to add this procedure session to the Treatment Plan &amp; Schedule.
+                                        </p>
+                                        <button name="action_quick_add_procedure" type="object"
+                                                string="+ Add to Schedule / Plan"
+                                                class="btn btn-primary btn-lg fw-bold px-4 py-2"
+                                                invisible="state == 'confirmed'"/>
+                                    </div>
+                                </group>
+                            </group>
                         </page>
                     </notebook>
 

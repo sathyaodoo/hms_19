@@ -20,7 +20,7 @@
                 <field name="patient_category"
                        required="1"
                        string="IP Category"/>
-                <field name="department_id" readonly="1"/>
+                <field name="department_id"/>
                 <field name="source_op_id" readonly="1" invisible="not source_op_id"/>
                 <field name="review_date" string="Review Date"/>
             </xpath>
@@ -81,295 +81,25 @@
 
             <!-- 6. New tabs after Nursing Plan -->
             <xpath expr="//page[@name='Nursing Plan']" position="after">
-                <page string="Case Sheet" name="treatment_plan">
-                    <!-- 1. Presenting Complaints -->
-                    <div class="d-flex align-items-center mb-2 pt-3" style="min-height: 40px; overflow: visible;">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible; padding-top: 6px; padding-bottom: 6px;">
-                            <i class="fa fa-stethoscope me-2"/>PRESENTING COMPLAINTS
-                        </h5>
-                    </div>
-                    <field name="ip_complaint_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="sequence" string="Sr.No." widget="handle"/>
-                            <field name="name" string="Complaint" placeholder="e.g. C/O unilateral headache on left side of the head..."/>
-                            <field name="notes" string="Notes / Duration" placeholder="e.g. Since 6 months..."/>
-                        </list>
-                    </field>
-
-                    <!-- 2. Medical History -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-history me-2"/>MEDICAL HISTORY
-                        </h5>
-                    </div>
-                    <field name="ip_history_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="name" string="Medical History" placeholder="e.g. Apparently normal before 6 months, DM, HTN..."/>
-                            <field name="notes" string="Notes" placeholder="e.g. Since 2 years, well-controlled..."/>
-                        </list>
-                    </field>
-
-                    <!-- 3. Treatment History -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-medkit me-2"/>TREATMENT HISTORY
-                        </h5>
-                    </div>
-                    <field name="ip_treatment_history_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="name" string="Treatment History" placeholder="e.g. Took allopathic medication for 3 months..."/>
-                            <field name="notes" string="Notes" placeholder="e.g. No relief, discontinued..."/>
-                        </list>
-                    </field>
-
-                    <!-- 4. General Examinations -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-heartbeat me-2"/>GENERAL EXAMINATIONS
-                        </h5>
-                    </div>
-                    <field name="ip_general_exam_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="height" string="Height" placeholder="158cm"/>
-                            <field name="weight" string="Weight" placeholder="68kg"/>
-                            <field name="build" string="Build" placeholder="Moderate"/>
-                            <field name="bp" string="BP" placeholder="130/80mmHg"/>
-                            <field name="pulse" string="Pulse" placeholder="72 bpm"/>
-                            <field name="temperature" string="Temperature" placeholder="98F"/>
-                            <field name="bowel" string="Bowel" placeholder="Normal"/>
-                            <field name="appetite" string="Appetite" placeholder="Good"/>
-                            <field name="micturition" string="Micturition" placeholder="4-5 times/day"/>
-                            <field name="sleep" string="Sleep" placeholder="Disturbed"/>
-                            <field name="menstruation" string="Menstruation" placeholder="Not applicable"/>
-                            <field name="addictions" string="Addictions" placeholder="Nil"/>
-                        </list>
-                    </field>
-
-                    <!-- 5. Roga Rogi Pareeksha -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-search me-2"/>ROGA ROGI PAREEKSHA
-                        </h5>
-                    </div>
-                    <field name="ip_roga_rogi_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="roga_pareeksha" string="Roga Pareeksha" placeholder="e.g. Nidana, Poorvaroopa, Roopa..."/>
-                            <field name="rogi_pareeksha" string="Rogi Pareeksha" placeholder="e.g. Prakriti, Sara, Satva, Nadi..."/>
-                        </list>
-                    </field>
-
-                    <!-- 6. Systemic Examinations -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-user-md me-2"/>SYSTEMIC EXAMINATIONS
-                        </h5>
-                    </div>
-                    <field name="ip_systemic_exam_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="name" string="System" placeholder="e.g. CNS, CVS, RS, GIT, Musculoskeletal..."/>
-                            <field name="notes" string="Notes" placeholder="e.g. NAD, Conscious and oriented..."/>
-                        </list>
-                    </field>
-
-                    <!-- 7. Investigation -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-flask me-2"/>INVESTIGATION
-                        </h5>
-                    </div>
-                    <field name="ip_investigation_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="date" string="Date"/>
-                            <field name="name" string="Investigation" placeholder="e.g. CBC, ESR, X-Ray..."/>
-                            <field name="notes" string="Notes"/>
-                            <field name="impressions" string="Impressions"/>
-                            <field name="lab_report_filename" column_invisible="1"/>
-                            <field name="lab_report" string="Lab Report" widget="binary" filename="lab_report_filename"/>
-                        </list>
-                    </field>
-
-                    <!-- 8. Provisional Diagnosis -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-medkit me-2"/>PROVISIONAL DIAGNOSIS
-                        </h5>
-                    </div>
-                    <field name="ip_diagnosis_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="name" string="Diagnosis" placeholder="e.g. Shirashoola..."/>
-                            <field name="notes" string="Notes"/>
-                        </list>
-                    </field>
-
-                    <!-- 9. Discharge Medicine -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-medkit me-2"/>DISCHARGE MEDICINE
-                        </h5>
-                    </div>
-                    <field name="ip_discharge_medicine_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="name" string="Medicine / Dosage" placeholder="e.g. Pathyakshadhatryadi Kashayam 15ml..."/>
-                            <field name="timing" string="Timing" placeholder="e.g. 6 AM - 6 PM"/>
-                            <field name="food_timing" string="Before Food / After Food"/>
-                            <field name="no_of_days" string="No. of Days"/>
-                            <field name="notes" string="Notes"/>
-                        </list>
-                    </field>
-
-                    <!-- 10. Advices -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-comments me-2"/>ADVICES
-                        </h5>
-                    </div>
-                    <field name="ip_advice_ids" class="mb-4">
-                        <list editable="bottom">
-                            <field name="name" string="Advice" placeholder="e.g. Avoid exposure to sunlight, take adequate rest..."/>
-                            <field name="notes" string="Notes"/>
-                        </list>
-                    </field>
-
-                    <!-- 11. Condition on Discharge -->
-                    <div class="d-flex align-items-center mb-2 mt-4">
-                        <h5 class="fw-bold text-primary m-0" style="line-height: 1.6; overflow: visible;">
-                            <i class="fa fa-sign-out me-2"/>CONDITION ON DISCHARGE
-                        </h5>
-                    </div>
-                    <field name="ip_condition_on_discharge" class="mb-4"
-                           placeholder="e.g. Patient's condition improved, headache reduced..."/>
-
-                    <!-- Top header with link to full schedule -->
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold text-primary m-0">
-                            <i class="fa fa-bed me-2"/>TREATMENT PLAN &amp; PROCEDURE SCHEDULE
-                        </h5>
-                        <button name="action_open_procedure_schedule" type="object"
-                                string="Open Case Sheet (Procedure Schedule)"
-                                class="btn btn-outline-primary btn-sm"
-                                icon="fa-calendar-check-o"/>
-                    </div>
-
-                    <!-- Quick Schedule Procedure Session (Native Full-Width Odoo Groups) -->
-                    <group string="Schedule Procedure Session" class="mt-2">
-                        <group string="Timing &amp; Procedure">
-                            <field name="quick_proc_date" string="Date"/>
-                            <label for="quick_proc_start_time" string="Time Slot"/>
-                            <div class="d-flex align-items-center gap-2">
-                                <field name="quick_proc_start_time" placeholder="Start Time" class="w-50"/>
-                                <span class="text-muted fw-bold">to</span>
-                                <field name="quick_proc_end_time" placeholder="End Time" class="w-50"/>
-                            </div>
-                            <field name="quick_proc_duration" string="Duration" placeholder="e.g. 45m"/>
-                            <field name="quick_proc_procedure_id" string="Procedure"
-                                   context="{'default_is_procedure': True, 'default_type': 'service'}"
-                                   options="{'no_create': False, 'no_quick_create': False}"
-                                   placeholder="Select Procedure..."/>
-                        </group>
-                        <group string="Room, Staff &amp; Location">
-                            <field name="quick_proc_room_id" string="Treatment Room" options="{'no_create': True}" placeholder="Select Room..."/>
-                            <field name="quick_proc_staff_ids" widget="many2many_tags" string="Staff / Therapists" placeholder="Choose Staff..."/>
-                            <field name="quick_proc_location" string="Location / Site" placeholder="e.g. All joints, Head, Back..."/>
-                            <field name="quick_proc_notes" string="Clinical Notes" placeholder="e.g. E/A-HRIDAYARENJINI or instructions..."/>
-                        </group>
-                    </group>
-
-                    <group string="Medicines &amp; Consumables (Used in Session)">
+                <page string="Vitals" name="treatment_plan">
+                    <group string="Vitals, Referral &amp; Pain Assessment" class="mb-3">
                         <group>
-                            <label for="quick_proc_med_1" string="Medicine 1"/>
-                            <div class="d-flex align-items-center gap-2">
-                                <field name="quick_proc_med_1"
-                                       context="{'default_medicine_ok': True, 'default_type': 'consu'}"
-                                       options="{'no_create': False, 'no_quick_create': False}"
-                                       placeholder="Medicine 1..." style="flex: 2;"/>
-                                <field name="quick_proc_dose_1" placeholder="Dose (e.g. 10)" style="flex: 1;"/>
-                                <field name="quick_proc_unit_1" placeholder="Unit (ml)" style="flex: 1;"/>
-                            </div>
-                            <label for="quick_proc_med_2" string="Medicine 2"/>
-                            <div class="d-flex align-items-center gap-2">
-                                <field name="quick_proc_med_2"
-                                       context="{'default_medicine_ok': True, 'default_type': 'consu'}"
-                                       options="{'no_create': False, 'no_quick_create': False}"
-                                       placeholder="Medicine 2..." style="flex: 2;"/>
-                                <field name="quick_proc_dose_2" placeholder="Dose" style="flex: 1;"/>
-                                <field name="quick_proc_unit_2" placeholder="Unit" style="flex: 1;"/>
-                            </div>
-                            <label for="quick_proc_med_3" string="Medicine 3"/>
-                            <div class="d-flex align-items-center gap-2">
-                                <field name="quick_proc_med_3"
-                                       context="{'default_medicine_ok': True, 'default_type': 'consu'}"
-                                       options="{'no_create': False, 'no_quick_create': False}"
-                                       placeholder="Medicine 3..." style="flex: 2;"/>
-                                <field name="quick_proc_dose_3" placeholder="Dose" style="flex: 1;"/>
-                                <field name="quick_proc_unit_3" placeholder="Unit" style="flex: 1;"/>
-                            </div>
+                            <field name="pain_score"/>
+                            <field name="discharge_pain_score"/>
+                            <field name="height"/>
+                            <field name="weight"/>
+                            <field name="bp"/>
                         </group>
                         <group>
-                            <div class="d-flex flex-column align-items-center justify-content-center h-100 p-3 bg-light rounded border text-center">
-                                <p class="text-muted small mb-3">
-                                    Fill the session details above and click below to add this procedure session to the Treatment Plan &amp; Schedule.
-                                </p>
-                                <button name="action_quick_add_procedure" type="object"
-                                        string="+ Add to Schedule / Plan"
-                                        class="btn btn-primary btn-lg fw-bold px-4 py-2"/>
-                            </div>
+                            <field name="pulse"/>
+                            <field name="temperature"/>
+                            <field name="respiratory_rate"/>
+                            <field name="grbs"/>
+                            <field name="is_referred"/>
+                            <field name="referred_by" invisible="not is_referred"/>
+                            <field name="referral_datetime" invisible="not is_referred"/>
                         </group>
                     </group>
-
-                    <!-- Scheduled Procedure Sessions Table (Identical format to Procedure Schedule) -->
-                    <field name="treatment_plan_ids" class="mt-3">
-                        <list editable="bottom" create="1" delete="1"
-                              decoration-info="status == 'updated'"
-                              decoration-success="status == 'done'"
-                              decoration-warning="status == 'in_progress'"
-                              decoration-muted="status == 'cancelled'">
-                            <field name="date" string="Date"/>
-                            <field name="start_time" string="Start Time"/>
-                            <field name="end_time" string="End Time"/>
-                            <field name="procedure_id" string="Procedure"
-                                   context="{'default_is_procedure': True, 'default_type': 'service'}"
-                                   options="{'no_create': False, 'no_quick_create': False}"/>
-                            <field name="medicine_display" string="Medicine" readonly="1"/>
-                            <field name="duration" string="Duration"/>
-                            <field name="location_site" string="Location / Site"/>
-                            <field name="notes" string="Notes"/>
-                            <field name="treatment_room_id" string="Treatment Room" options="{'no_create': True}"/>
-                            <field name="staff_display" string="Staff" readonly="1"/>
-                            <field name="status" string="Status" widget="badge"
-                                   decoration-info="status == 'updated'"
-                                   decoration-success="status == 'done'"
-                                   decoration-warning="status == 'in_progress'"
-                                   decoration-muted="status == 'scheduled'"/>
-                            <button name="action_repeat" type="object" string="Repeat"
-                                    class="btn btn-sm btn-outline-secondary py-0 px-2"
-                                    title="Repeat this session on the next day"/>
-                            <button name="action_delete" type="object" string="Delete"
-                                    class="btn btn-sm btn-outline-danger py-0 px-2"
-                                    title="Delete this scheduled session"/>
-                        </list>
-                    </field>
-                </page>
-
-                <page string="Medication Plan (Medicines)" name="medication_plan">
-                    <button name="action_dispense_ip_medicines"
-                            type="object"
-                            string="💊 Send to Pharmacy"
-                            class="btn btn-primary mb-2"
-                            groups="base_hospital_management.base_hospital_management_group_doctor,base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_rmo"
-                            confirm="Send all Medication Plan medicines to the IP Pharmacy for dispensing?"/>
-                    <field name="medication_plan_ids">
-                        <list editable="bottom">
-                            <field name="medicine_id" string="Medicine"
-                                   context="{'default_medicine_ok': True, 'default_type': 'consu'}"
-                                   options="{'no_create': False, 'no_quick_create': False}"/>
-                            <field name="dosage"/>
-                            <field name="frequency"/>
-                            <field name="duration_days" string="Days"/>
-                            <field name="anupanam"/>
-                            <field name="route"/>
-                            <field name="total_charge" widget="monetary" string="Charge"/>
-                        </list>
-                    </field>
                 </page>
 
                 <page string="Food &amp; Diet" name="food_diet">
@@ -436,14 +166,57 @@
                         <list>
                             <field name="transfer_date" string="Date"/>
                             <field name="from_room_id" string="From Room"/>
-                            <field name="to_room_id" string="To Room"
-                                   domain="[('state', '=', 'avail')]"/>
+                            <field name="from_bed_id" string="From Bed"/>
+                            <field name="to_room_id" string="To Room"/>
+                            <field name="to_bed_id" string="To Bed"/>
                             <field name="reason"/>
                             <field name="authorised_by" string="Authorised By"/>
-                            <field name="state" widget="badge"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'done'"
+                                   decoration-warning="state == 'draft'"/>
+                            <button name="action_confirm_transfer" type="object"
+                                    string="Confirm Transfer" class="btn btn-sm btn-primary"
+                                    invisible="state == 'done'"/>
                         </list>
+                        <form string="Room Transfer">
+                            <header>
+                                <button name="action_confirm_transfer" type="object"
+                                        string="Confirm Transfer" class="btn-primary"
+                                        invisible="state == 'done'"/>
+                                <field name="state" widget="statusbar"/>
+                            </header>
+                            <group>
+                                <group string="Transfer From">
+                                    <field name="from_room_id"/>
+                                    <field name="from_bed_id"/>
+                                    <field name="transfer_date"/>
+                                </group>
+                                <group string="Transfer To">
+                                    <field name="to_room_id"/>
+                                    <field name="to_bed_id"/>
+                                    <field name="authorised_by"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="reason"/>
+                            </group>
+                        </form>
                     </field>
                 </page>
+            </xpath>
+
+            <!-- Hide unused base IP tabs -->
+            <xpath expr="//page[@name='prescription']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='Nursing Plan']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='Doctor Rounds']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='surgery']" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
 
             <!-- 7. Override action_invoice button — add all groups + rename -->
@@ -463,21 +236,6 @@
                         string="Print Discharge Summary"
                         invisible="state not in ['invoice','dis']"
                         icon="fa-file-text-o"/>
-            </xpath>
-            
-            <!-- IP + Daily Procedures: same wizard concept as the OP
-                 side's "OP + Daily Procedures" button. Anchored on the
-                 existing "Create Test" button by @name (a valid,
-                 non-translatable inheritance selector). Only shown
-                 once the patient is actually admitted (state == 'admit'),
-                 same visibility rule already used on "Create Test". -->
-            <xpath expr="//button[@name='action_create_lab_test']" position="after">
-                <button name="action_ip_daily_procedures"
-                        string="IP + Daily Procedures"
-                        class="btn btn-warning"
-                        type="object"
-                        invisible="state != 'admit'"
-                        groups="base_hospital_management.base_hospital_management_group_manager,base_hospital_management.base_hospital_management_group_doctor,base_hospital_management.base_hospital_management_group_receptionist"/>
             </xpath>
 
            

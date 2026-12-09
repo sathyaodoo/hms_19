@@ -12,7 +12,7 @@
                             string="Confirm Appointment" class="oe_highlight"
                             invisible="state != 'draft'"/>
                     <button name="action_create_op_registration" type="object"
-                            string="Register Patient (Create OP)" class="btn-success"
+                            string="Move to Registration" class="btn-success"
                             invisible="state not in ('draft', 'confirmed')"/>
                     <button name="action_cancel" type="object"
                             string="Cancel"
@@ -25,7 +25,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_create_op_registration" type="object"
+                        <button name="action_open_op_visit" type="object"
                                 class="oe_stat_button" icon="fa-hospital-o"
                                 invisible="not outpatient_id">
                             <div class="o_stat_info">

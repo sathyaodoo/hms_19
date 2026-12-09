@@ -40,6 +40,91 @@ class HospitalIPAssessment(models.Model):
         readonly=False,
     )
 
+    # ── Linked IP Case Sheet Tabs (Editable & synced with IP Admission) ───────
+    ip_complaint_ids = fields.One2many(
+        related='inpatient_id.ip_complaint_ids',
+        string='Presenting Complaints',
+        readonly=False,
+    )
+    ip_history_ids = fields.One2many(
+        related='inpatient_id.ip_history_ids',
+        string='Medical History',
+        readonly=False,
+    )
+    ip_treatment_history_ids = fields.One2many(
+        related='inpatient_id.ip_treatment_history_ids',
+        string='Treatment History',
+        readonly=False,
+    )
+    ip_general_exam_ids = fields.One2many(
+        related='inpatient_id.ip_general_exam_ids',
+        string='General Examinations',
+        readonly=False,
+    )
+    ip_roga_rogi_ids = fields.One2many(
+        related='inpatient_id.ip_roga_rogi_ids',
+        string='Roga Rogi Pareeksha',
+        readonly=False,
+    )
+    ip_systemic_exam_ids = fields.One2many(
+        related='inpatient_id.ip_systemic_exam_ids',
+        string='Systemic Examinations',
+        readonly=False,
+    )
+    ip_investigation_ids = fields.One2many(
+        related='inpatient_id.ip_investigation_ids',
+        string='Investigation',
+        readonly=False,
+    )
+    ip_diagnosis_ids = fields.One2many(
+        related='inpatient_id.ip_diagnosis_ids',
+        string='Provisional Diagnosis',
+        readonly=False,
+    )
+    ip_discharge_medicine_ids = fields.One2many(
+        related='inpatient_id.ip_discharge_medicine_ids',
+        string='Discharge Medicine',
+        readonly=False,
+    )
+    ip_advice_ids = fields.One2many(
+        related='inpatient_id.ip_advice_ids',
+        string='Advices',
+        readonly=False,
+    )
+    ip_condition_on_discharge = fields.Text(
+        related='inpatient_id.ip_condition_on_discharge',
+        string='Condition on Discharge',
+        readonly=False,
+    )
+
+    # ── Quick Procedure Schedule fields (synced with IP Admission) ────────────
+    quick_proc_date = fields.Date(related='inpatient_id.quick_proc_date', readonly=False)
+    quick_proc_start_time = fields.Selection(related='inpatient_id.quick_proc_start_time', readonly=False)
+    quick_proc_end_time = fields.Selection(related='inpatient_id.quick_proc_end_time', readonly=False)
+    quick_proc_duration = fields.Char(related='inpatient_id.quick_proc_duration', readonly=False)
+    quick_proc_procedure_id = fields.Many2one(related='inpatient_id.quick_proc_procedure_id', readonly=False)
+    quick_proc_room_id = fields.Many2one(related='inpatient_id.quick_proc_room_id', readonly=False)
+    quick_proc_staff_ids = fields.Many2many(related='inpatient_id.quick_proc_staff_ids', readonly=False)
+    quick_proc_location = fields.Char(related='inpatient_id.quick_proc_location', readonly=False)
+    quick_proc_notes = fields.Text(related='inpatient_id.quick_proc_notes', readonly=False)
+    quick_proc_med_1 = fields.Many2one(related='inpatient_id.quick_proc_med_1', readonly=False)
+    quick_proc_dose_1 = fields.Char(related='inpatient_id.quick_proc_dose_1', readonly=False)
+    quick_proc_unit_1 = fields.Char(related='inpatient_id.quick_proc_unit_1', readonly=False)
+    quick_proc_med_2 = fields.Many2one(related='inpatient_id.quick_proc_med_2', readonly=False)
+    quick_proc_dose_2 = fields.Char(related='inpatient_id.quick_proc_dose_2', readonly=False)
+    quick_proc_unit_2 = fields.Char(related='inpatient_id.quick_proc_unit_2', readonly=False)
+    quick_proc_med_3 = fields.Many2one(related='inpatient_id.quick_proc_med_3', readonly=False)
+    quick_proc_dose_3 = fields.Char(related='inpatient_id.quick_proc_dose_3', readonly=False)
+    quick_proc_unit_3 = fields.Char(related='inpatient_id.quick_proc_unit_3', readonly=False)
+
+    def action_open_procedure_schedule(self):
+        self.ensure_one()
+        return self.inpatient_id.action_open_procedure_schedule()
+
+    def action_quick_add_procedure(self):
+        self.ensure_one()
+        return self.inpatient_id.action_quick_add_procedure()
+
     patient_id = fields.Many2one(
         related='inpatient_id.patient_id',
         string='Patient',
@@ -235,8 +320,33 @@ class HospitalIPAssessment(models.Model):
         ),
     ]
 
+    @api.onchange('patient_id', 'inpatient_id')
+    def _onchange_auto_fetch_vitals(self):
+        for rec in self:
+            if rec.inpatient_id:
+                ip = rec.inpatient_id
+                rec.height = rec.height or ip.height
+                rec.weight = rec.weight or ip.weight
+                rec.bp = rec.bp or ip.bp
+                rec.pulse_rate = rec.pulse_rate or ip.pulse
+                rec.temperature = rec.temperature or ip.temperature
+                rec.respiratory_rate = rec.respiratory_rate or ip.respiratory_rate
+                rec.grbs = rec.grbs or ip.grbs
+                rec.pain_score = rec.pain_score or ip.pain_score
+            if rec.patient_id:
+                vitals = self.env['hospital.patient.screening'].get_latest_vitals_for_patient(rec.patient_id.id)
+                rec.height = rec.height or vitals.get('height') or 0.0
+                rec.weight = rec.weight or vitals.get('weight') or 0.0
+                rec.bp = rec.bp or vitals.get('bp') or ''
+                rec.pulse_rate = rec.pulse_rate or vitals.get('pulse') or 0
+                rec.temperature = rec.temperature or vitals.get('temperature') or 0.0
+                rec.respiratory_rate = rec.respiratory_rate or vitals.get('respiratory_rate') or 0
+                rec.grbs = rec.grbs or vitals.get('grbs') or 0.0
+                rec.pain_score = rec.pain_score or vitals.get('pain_score') or False
+
     @api.model_create_multi
     def create(self, vals_list):
+        Screening = self.env['hospital.patient.screening']
         for vals in vals_list:
             if vals.get('reference', 'New') == 'New':
                 vals['reference'] = (
@@ -244,6 +354,24 @@ class HospitalIPAssessment(models.Model):
                         'hospital.ip.assessment'
                     ) or 'IPIAS/001'
                 )
+            if vals.get('patient_id'):
+                vitals = Screening.get_latest_vitals_for_patient(vals['patient_id'])
+                if vitals.get('height') and not vals.get('height'):
+                    vals['height'] = vitals['height']
+                if vitals.get('weight') and not vals.get('weight'):
+                    vals['weight'] = vitals['weight']
+                if vitals.get('bp') and not vals.get('bp'):
+                    vals['bp'] = vitals['bp']
+                if vitals.get('pulse') and not vals.get('pulse_rate'):
+                    vals['pulse_rate'] = vitals['pulse']
+                if vitals.get('temperature') and not vals.get('temperature'):
+                    vals['temperature'] = vitals['temperature']
+                if vitals.get('respiratory_rate') and not vals.get('respiratory_rate'):
+                    vals['respiratory_rate'] = vitals['respiratory_rate']
+                if vitals.get('grbs') and not vals.get('grbs'):
+                    vals['grbs'] = vitals['grbs']
+                if vitals.get('pain_score') and not vals.get('pain_score'):
+                    vals['pain_score'] = vitals['pain_score']
 
         return super().create(vals_list)
 

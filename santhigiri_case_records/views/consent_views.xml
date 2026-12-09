@@ -27,21 +27,74 @@
                             <field name="relationship" invisible="not consenting_person"/>
                         </group>
                     </group>
-                    <group string="Consented points (untick a point the patient refuses)">
-                        <field name="consent_general_care_investigations"/>
-                        <field name="consent_assistants_staff"/>
-                        <field name="consent_tissue_disposal"/>
-                        <field name="consent_publication_education"/>
-                        <field name="consent_hospital_transfer"/>
+                    <group string="Consent for Admission (Tick to Consent / Untick to Refuse)">
+                        <div colspan="2" class="w-100">
+                            <table class="table table-bordered table-sm mb-2">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px; text-align: center;">No.</th>
+                                        <th>Consent Declaration</th>
+                                        <th style="width: 90px; text-align: center;">Agree</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-center fw-bold">1</td>
+                                        <td>I do hereby agree and give my full consent / authorization as an act of my own free will for me / my relative's admission to Santhigiri Ayurveda Medical College by authorizing the hospital, concerned physicians, surgeons, nursing &amp; other healthcare staff to provide relevant care, and to conduct all necessary diagnostic, radiological, therapeutic procedures including withdrawal of blood for investigations and references as the attending doctors may deem necessary. I also consent to all necessary investigations and to administer necessary drugs, medications etc.</td>
+                                        <td class="text-center"><field name="consent_general_care_investigations" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">2</td>
+                                        <td>I also hereby consent to use the assistants of Other Doctors, Hospital Residents, Nurses, House surgeons, other healthcare Staff etc. as deemed necessary by my Doctor.</td>
+                                        <td class="text-center"><field name="consent_assistants_staff" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">3</td>
+                                        <td>I further consent and agree the Hospital Authorities to dispose any tissues or body parts that may be removed in the course of my treatment at this Hospital.</td>
+                                        <td class="text-center"><field name="consent_tissue_disposal" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">4</td>
+                                        <td>I further consent and agree to the publication of my treatment for medical, scientific or educational purposes provided the pictures or the descriptive texts accompanying them do not reveal my identity.</td>
+                                        <td class="text-center"><field name="consent_publication_education" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">5</td>
+                                        <td>I further consent and agree to being transferred to any other Hospital, as considered fit by my Doctor, during any course of the treatment, if my Doctors feel that it is essential for my recovery.</td>
+                                        <td class="text-center"><field name="consent_hospital_transfer" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">6</td>
+                                        <td>I further say that I have informed the Doctor of all my previous illnesses, allergies, drug reactions, surgical procedures and all other facts relevant to my treatment. I shall not hold the Hospital or the Doctor responsible for the consequences, which may arise due to any non-disclosure of any information that might be relevant in providing treatment.</td>
+                                        <td class="text-center"><field name="consent_disclosure_history" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">7</td>
+                                        <td>I have fully understood the rules &amp; regulations of the Hospital and I agree to abide by the same.</td>
+                                        <td class="text-center"><field name="consent_hospital_rules" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">8</td>
+                                        <td>The above has been explained in the language known to me, got chances for clarification of my doubts and I have fully understood the same and I am signing this consent by my own free will and in a fully alert state of mind.</td>
+                                        <td class="text-center"><field name="consent_explained_understood" nolabel="1"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted fst-italic small mb-0">
+                                I am aware that I have the right to refuse points 1, 2, 3, 4 &amp; 5 and if I have refused any of them, I will untick / cross them and sign over it.
+                            </p>
+                        </div>
                     </group>
                     <group>
-                        <group string="Patient / Patient's representative">
-                            <field name="signer_1_name"/>
-                            <field name="signer_1_at"/>
+                        <group string="Patient / Patient's Representative">
+                            <field name="signer_1_name" string="Name"/>
+                            <field name="signer_1_signature" widget="signature" string="Signature"/>
+                            <field name="signer_1_at" string="Date &amp; Time"/>
                         </group>
                         <group string="Admission Staff">
-                            <field name="signer_2_id" options="{'no_create': True}"/>
-                            <field name="signer_2_at"/>
+                            <field name="signer_2_id" string="Name" options="{'no_create': True}"/>
+                            <field name="signer_2_signature" widget="signature" string="Signature"/>
+                            <field name="signer_2_at" string="Date &amp; Time"/>
                         </group>
                     </group>
                 </sheet>

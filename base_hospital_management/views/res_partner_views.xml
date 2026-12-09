@@ -192,94 +192,10 @@
                                 </list>
                             </field>
                         </page>
-                        <page name="medicine" string="Medical"
-                              groups="base_hospital_management.base_hospital_management_group_lab_assistant, base_hospital_management.base_hospital_management_group_pharmacist,base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_receptionist,base_hospital_management.base_hospital_management_group_manager">
-                            <notebook>
-                                <page string="Medicine">
-                                    <field name="prescription_ids">
-                                        <list editable="bottom" create="0">
-                                            <field name="medicine_id"/>
-                                            <field name="quantity"/>
-                                            <field name="no_intakes"/>
-                                            <field name="time"/>
-                                            <field name="note"/>
-                                        </list>
-                                    </field>
-                                </page>
-                                <page string="Lab Tests">
-                                    <field name="lab_test_ids">
-                                        <list editable="bottom" create="0">
-                                            <field name="test_id"/>
-                                            <field name="date"/>
-                                            <field name="state"/>
-                                        </list>
-                                    </field>
-                                </page>
-                                <page string="Vaccine">
-                                    <field name="hospital_vaccination_ids">
-                                        <list editable="bottom" create="0">
-                                            <field name="patient_id"
-                                                   widget="selection"/>
-                                            <field name="vaccine_product_id"/>
-                                            <field name="vaccine_price"/>
-                                            <field name="vaccine_date"/>
-                                            <field name="dose"/>
-                                        </list>
-                                    </field>
-                                </page>
-                            </notebook>
-                        </page>
                         <page name="social" string="Socioeconomic">
                             <group>
-                                <group string="General">
-                                    <field name="economic_level"/>
-                                    <field name="education_level"
-                                           string="Education Level"/>
-                                    <field name="house_level"/>
-                                    <field name="occupation"/>
-                                    <field name="work_home"/>
-                                    <field name="hours_outside"/>
-                                    <field name="hostile"/>
-                                    <field name="currency_id" invisible="1"/>
-                                    <field name="income"/>
-                                </group>
-                                <group string="Infrastructure">
-                                    <group>
-                                        <field name="sanitary"/>
-                                        <field name="running"/>
-                                        <field name="electricity"/>
-                                        <field name="gas"/>
-                                    </group>
-                                    <group>
-                                        <field name="trash"/>
-                                        <field name="tv"/>
-                                        <field name="internet"/>
-                                    </group>
-                                </group>
-                            </group>
-                            <group>
-                                <group string="Family Details">
-                                    <field name="help"/>
-                                    <field name="discussion"/>
-                                    <field name="ability"/>
-                                    <field name="time_sharing"/>
-                                    <field name="affection"/>
-                                </group>
-                                <group string="Family Issues">
-                                    <group>
-                                        <field name="single"/>
-                                        <field name="violence"/>
-                                        <field name="children"/>
-                                        <field name="abuse"/>
-                                    </group>
-                                    <group>
-                                        <field name="drug"/>
-                                        <field name="withdrawal"/>
-                                        <field name="in_prison"/>
-                                        <field name="current_prison"/>
-                                        <field name="relative_prison"/>
-                                    </group>
-                                </group>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="income"/>
                             </group>
                         </page>
                         <page string="Gynecology"

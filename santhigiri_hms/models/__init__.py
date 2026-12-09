@@ -44,3 +44,4 @@ from . import patient_portal
 from . import lab_test_date_report_wizard
 from . import ip_reassessment
 from . import medication_chart
+from . import mrd_maintenance

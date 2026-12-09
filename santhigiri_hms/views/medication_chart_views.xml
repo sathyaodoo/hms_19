@@ -193,6 +193,7 @@
                                     <field name="anupana"/>
                                     <field name="date"/>
                                     <field name="time" widget="float_time"/>
+                                    <field name="remarks"/>
                                     <field name="signed_by_id"/>
                                 </list>
                             </field>

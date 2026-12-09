@@ -133,6 +133,121 @@ class LabTestResult(models.Model):
 class PatientLabTest(models.Model):
     _inherit = 'patient.lab.test'
 
+    patient_id = fields.Many2one(
+        'res.partner',
+        string='Patient',
+        required=False,
+        domain=[('patient_seq', 'not in', ['New', 'Employee', 'User'])],
+    )
+    uhid_search = fields.Char(
+        string='Search by UHID',
+        help='Enter patient UHID to auto-fetch patient details and pending OP/IP lab orders.',
+    )
+    is_walkin = fields.Boolean(string='Walk-in Lab Patient', default=False)
+    walkin_patient_name = fields.Char(string='Walk-in Patient Name')
+    walkin_referred_doctor = fields.Char(string='Referred Doctor')
+    walkin_phone = fields.Char(string='Walk-in Phone')
+    walkin_test_ids = fields.Many2many(
+        'lab.test',
+        'patient_lab_walkin_test_rel',
+        'patient_lab_id', 'test_id',
+        string='Lab Tests Preferred',
+    )
+    is_radiology = fields.Boolean(string='Radiological Investigation', default=False)
+    radiology_modality = fields.Selection([
+        ('xray', 'X-Ray'),
+        ('usg', 'USG'),
+        ('ecg', 'ECG'),
+        ('mri', 'MRI'),
+        ('ct', 'CT'),
+        ('other', 'Other'),
+    ], string='Modality')
+    radiology_test_ids = fields.Many2many(
+        'lab.test',
+        'patient_lab_radiology_test_rel',
+        'patient_lab_id', 'test_id',
+        string='Radiological Tests',
+        domain=[('is_radiology', '=', True)],
+    )
+    radiology_findings = fields.Text(string='Radiology Findings / Impression')
+    radiology_report_file = fields.Binary(string='Upload Scan / Report', attachment=True)
+    radiology_report_filename = fields.Char(string='Report Filename')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('test_id'):
+                line = self.env['lab.test.line'].browse(vals['test_id'])
+                if line.exists():
+                    rad_tests = line.test_ids.filtered('is_radiology')
+                    if (line.is_radiology or rad_tests) and not vals.get('is_radiology'):
+                        vals['is_radiology'] = True
+                    if not vals.get('radiology_modality'):
+                        vals['radiology_modality'] = line.radiology_modality or (rad_tests[:1].radiology_modality if rad_tests else False)
+                    if rad_tests and not vals.get('radiology_test_ids'):
+                        vals['radiology_test_ids'] = [(6, 0, rad_tests.ids)]
+                    if line.clinical_notes and not vals.get('clinical_notes'):
+                        vals['clinical_notes'] = line.clinical_notes
+                    if line.priority and not vals.get('priority'):
+                        vals['priority'] = line.priority
+            elif not vals.get('test_id'):
+                selected_tests = vals.get('radiology_test_ids') or vals.get('walkin_test_ids')
+                if selected_tests:
+                    line_vals = {
+                        'patient_id': vals.get('patient_id') or False,
+                        'patient_type': 'walkin' if vals.get('is_walkin') else 'outpatient',
+                        'date': vals.get('date') or fields.Date.today(),
+                        'test_ids': selected_tests,
+                        'is_radiology': bool(vals.get('is_radiology')),
+                        'radiology_modality': vals.get('radiology_modality') or False,
+                        'clinical_notes': vals.get('clinical_notes') or '',
+                        'state': 'created',
+                    }
+                    line = self.env['lab.test.line'].create(line_vals)
+                    vals['test_id'] = line.id
+        return super().create(vals_list)
+
+    @api.constrains('patient_id', 'is_walkin', 'walkin_patient_name')
+    def _check_patient_or_walkin(self):
+        from odoo.exceptions import ValidationError
+        for rec in self:
+            if not rec.is_walkin and not rec.patient_id:
+                raise ValidationError('Please select a Patient or enable Walk-in Lab Patient.')
+            if rec.is_walkin and not rec.walkin_patient_name and not rec.patient_id:
+                raise ValidationError('Please enter Walk-in Patient Name.')
+
+    @api.onchange('uhid_search')
+    def _onchange_uhid_search(self):
+        for rec in self:
+            if rec.uhid_search:
+                uhid = rec.uhid_search.strip()
+                partner = self.env['res.partner'].search([
+                    '|', ('uhid_no', '=ilike', uhid), ('patient_seq', '=ilike', uhid),
+                ], limit=1)
+                if partner:
+                    rec.patient_id = partner.id
+                    rec.is_walkin = False
+
+    @api.onchange('patient_id')
+    def _onchange_patient_auto_fetch_order(self):
+        for rec in self:
+            if rec.patient_id and not rec.test_id:
+                pending_line = self.env['lab.test.line'].search([
+                    ('patient_id', '=', rec.patient_id.id),
+                    ('state', '!=', 'created'),
+                ], order='date desc, id desc', limit=1)
+                if not pending_line:
+                    pending_line = self.env['lab.test.line'].search([
+                        ('patient_id', '=', rec.patient_id.id),
+                    ], order='date desc, id desc', limit=1)
+                if pending_line:
+                    rec.test_id = pending_line.id
+                    if pending_line.clinical_notes and not rec.clinical_notes:
+                        rec.clinical_notes = pending_line.clinical_notes
+                    if pending_line.is_radiology:
+                        rec.is_radiology = True
+                        rec.radiology_modality = pending_line.radiology_modality
+
     priority = fields.Selection([
         ('routine', 'Routine'),
         ('urgent', 'Urgent'),
@@ -203,6 +318,38 @@ class LabTestLine(models.Model):
     """Extend lab.test.line to add priority and clinical notes (FRD §17.1)."""
     _inherit = 'lab.test.line'
 
+    patient_type = fields.Selection(
+        selection_add=[('walkin', 'Walk-in')],
+        ondelete={'walkin': 'set default'},
+        default='outpatient',
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('patient_type'):
+                vals['patient_type'] = 'inpatient' if vals.get('ip_id') else 'outpatient'
+            if not vals.get('patient_id'):
+                if vals.get('op_id'):
+                    op = self.env['hospital.outpatient'].browse(vals['op_id'])
+                    if op.patient_id:
+                        vals['patient_id'] = op.patient_id.id
+                elif vals.get('ip_id'):
+                    ip = self.env['hospital.inpatient'].browse(vals['ip_id'])
+                    if ip.patient_id:
+                        vals['patient_id'] = ip.patient_id.id
+        return super().create(vals_list)
+
+    is_radiology = fields.Boolean(string='Radiological Investigation', default=False)
+    radiology_modality = fields.Selection([
+        ('xray', 'X-Ray'),
+        ('usg', 'USG'),
+        ('ecg', 'ECG'),
+        ('mri', 'MRI'),
+        ('ct', 'CT'),
+        ('other', 'Other'),
+    ], string='Modality')
+
     priority = fields.Selection([
         ('routine', 'Routine'),
         ('urgent', 'Urgent'),
@@ -220,8 +367,28 @@ class LabTestLine(models.Model):
     )
 
 class PatientLabTestInvoiceOverride(models.Model):
-    """Override create_invoice to include external lab charges."""
+    """Override create_invoice to include external lab charges and fix empty-test counts."""
     _inherit = 'patient.lab.test'
+
+    def _compute_invoice_count(self):
+        for record in self:
+            if not record.test_id or not record.test_id.name:
+                record.invoice_count = 0
+            else:
+                record.invoice_count = self.env['account.move'].sudo().search_count([
+                    '|',
+                    ('ref', '=', record.test_id.name),
+                    ('payment_reference', '=', record.test_id.name),
+                ])
+
+    def _compute_sale_count(self):
+        for record in self:
+            if not record.test_id or not record.test_id.name:
+                record.sale_count = 0
+            else:
+                record.sale_count = self.env['sale.order'].sudo().search_count([
+                    ('reference', '=', record.test_id.name),
+                ])
 
     def action_create_invoice(self):
         """Override to add external lab charge to invoice."""

@@ -168,23 +168,25 @@ class HospitalAppointment(models.Model):
             rec.is_confirmed = False
             rec.state = 'draft'
 
+    def action_open_op_visit(self):
+        self.ensure_one()
+        if not self.outpatient_id:
+            return False
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'OP Registration',
+            'res_model': 'hospital.outpatient',
+            'res_id': self.outpatient_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
     def action_create_op_registration(self):
         """
-        Proceed to Registration: Converts this appointment into an OP Registration.
-        Pre-populates patient, preferred doctor, preferred department, reason, and date.
+        Move to Registration / Reception: Creates or opens the Patient record
+        (res.partner) without creating an OP Visit directly from Appointments.
         """
         self.ensure_one()
-        if self.outpatient_id:
-            return {
-                'type': 'ir.actions.act_window',
-                'name': 'OP Registration',
-                'res_model': 'hospital.outpatient',
-                'res_id': self.outpatient_id.id,
-                'view_mode': 'form',
-                'target': 'current',
-            }
-
-        # Ensure patient partner exists
         partner = self.patient_id
         if not partner:
             partner = self.env['res.partner'].create({
@@ -193,73 +195,20 @@ class HospitalAppointment(models.Model):
                 'email': self.patient_email,
                 'patient_category': 'jeevanam',
             })
-            self.patient_id = partner.id
-
-        # Find or use doctor allocation if available
-        today = fields.Date.today()
-        allocation = False
-        if self.doctor_id:
-            allocation = self.env['doctor.allocation'].search([
-                ('doctor_id', '=', self.doctor_id.id),
-                ('date', '=', today),
-                ('state', '=', 'confirm'),
-            ], limit=1)
-        if not allocation and self.department_id:
-            allocation = self.env['doctor.allocation'].search([
-                ('department_id', '=', self.department_id.id),
-                ('date', '=', today),
-                ('state', '=', 'confirm'),
-            ], limit=1)
-        if not allocation:
-            allocation = self.env['doctor.allocation'].search([
-                ('date', '=', today),
-                ('state', '=', 'confirm'),
-            ], limit=1)
-        if not allocation:
-            # Fallback to any active doctor allocation to satisfy base requirement
-            allocation = self.env['doctor.allocation'].search([], limit=1)
-
-        reason_label = dict(self._fields['appointment_reason'].selection).get(
-            self.appointment_reason, self.appointment_reason
-        )
-        full_reason = f'{reason_label}' + (f': {self.notes}' if self.notes else '')
-
-        doctor_dept = (
-            self.env['hospital.department'].search([('member_ids', 'in', self.doctor_id.id)], limit=1).id
-            if self.doctor_id else False
-        )
-        fallback_dept = (
-            self.department_id.id if self.department_id
-            else (allocation.department_id.id if allocation and allocation.department_id
-                  else (doctor_dept or self.env['hospital.department'].search([], limit=1).id))
-        )
-
-        op_vals = {
-            'patient_id': partner.id,
-            'department_id': fallback_dept,
-            'doctor_id': allocation.id if allocation else False,
-            'op_date': today,
-            'registration_datetime': self.appointment_datetime or fields.Datetime.now(),
-            'reason': full_reason,
-            'appointment_id': self.id,
-            'appointment_reason': self.appointment_reason,
-            'patient_category': partner.patient_category or 'jeevanam',
-            'claim': partner.claim or 'no',
-            'referred_by': partner.referred_by or '',
-        }
-        op = self.env['hospital.outpatient'].create(op_vals)
 
         self.write({
+            'patient_id': partner.id,
             'state': 'registered',
             'is_confirmed': True,
-            'outpatient_id': op.id,
         })
 
+        form_view = self.env.ref('base_hospital_management.res_partner_view_form', raise_if_not_found=False)
         return {
             'type': 'ir.actions.act_window',
-            'name': 'OP Registration',
-            'res_model': 'hospital.outpatient',
-            'res_id': op.id,
+            'name': 'Patient Registration',
+            'res_model': 'res.partner',
+            'res_id': partner.id,
             'view_mode': 'form',
+            'views': [(form_view.id, 'form')] if form_view else [(False, 'form')],
             'target': 'current',
         }

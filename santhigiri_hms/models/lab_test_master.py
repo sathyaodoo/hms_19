@@ -42,6 +42,19 @@ class LabTest(models.Model):
         string='Default Unit',
         help='Default unit of measurement for this test',
     )
+    is_radiology = fields.Boolean(
+        string='Radiological Investigation',
+        default=False,
+        help='Enable if this investigation is X-Ray, USG, ECG, MRI, CT or other radiology/imaging.',
+    )
+    radiology_modality = fields.Selection([
+        ('xray', 'X-Ray'),
+        ('usg', 'USG'),
+        ('ecg', 'ECG'),
+        ('mri', 'MRI'),
+        ('ct', 'CT'),
+        ('other', 'Other'),
+    ], string='Modality')
 
     def _get_default_normal_range(self, gender=False):
         

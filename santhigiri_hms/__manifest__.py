@@ -70,6 +70,7 @@
         'views/lab_test_category_views.xml',
         'views/nursing_station_views.xml',
         'views/medication_chart_views.xml',
+        'views/mrd_maintenance_views.xml',
 
         # Reports
         'reports/patient_card_override.xml',

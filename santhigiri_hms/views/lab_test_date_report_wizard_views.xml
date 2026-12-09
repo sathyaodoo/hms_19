@@ -7,6 +7,9 @@
         <field name="arch" type="xml">
             <form string="Lab Test Datewise Report">
                 <group>
+                    <field name="report_type"/>
+                    <field name="period_grouping" invisible="report_type not in ('consolidated_lab', 'consolidated_op_ip')"/>
+                    <field name="patient_type_filter" invisible="report_type != 'consolidated_lab'"/>
                     <field name="start_date"/>
                     <field name="end_date"/>
                 </group>
@@ -35,5 +38,11 @@
               parent="base_hospital_management.hospital_menu_laboratory"
               action="action_lab_test_date_report_wizard"
               sequence="50"/>
+
+    <menuitem id="menu_consolidated_hospital_reports"
+              name="Consolidated &amp; Active IP Reports"
+              parent="base_hospital_management.hospital_report"
+              action="action_lab_test_date_report_wizard"
+              sequence="20"/>
 
 </odoo>

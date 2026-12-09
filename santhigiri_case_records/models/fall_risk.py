@@ -51,6 +51,13 @@ class FallRiskAssessment(models.Model):
 
     yes_count = fields.Integer(string='Factors marked YES',
                                compute='_compute_yes_count', store=True)
+    vulnerability = fields.Char(string='Vulnerability')
+    risk_level = fields.Selection([
+        ('low', 'Low Risk'),
+        ('moderate', 'Moderate Risk'),
+        ('high', 'High Risk'),
+    ], string='Fall Risk Level', default='low', tracking=True)
+    preventive_actions = fields.Text(string='Preventive Actions')
     remarks = fields.Text(string='Remarks')
 
     @api.depends(*[key for key, _label in FALL_RISK_FACTORS])

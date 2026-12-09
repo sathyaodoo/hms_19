@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Case Records: top bar, right after Registration / Reception -->
+    <!-- Case Records: top bar, right after Screening -->
     <menuitem id="menu_case_records_root"
               name="Case Records"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="3"
+              sequence="4"
               groups="base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_doctor,base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_rmo,santhigiri_hms.group_nursing_superintendent,santhigiri_hms.group_assistant_matron"/>
 
     <!-- OP Case Sheet -->

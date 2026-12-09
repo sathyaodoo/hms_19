@@ -9,8 +9,10 @@ class HospitalInpatient(models.Model):
 
     patient_category = fields.Selection([
         ('payward', 'Pay Ward (Full Charges)'),
+        ('jeevanam', 'Jeevanam'),
         ('ardram', 'Ardram (Concessional / Subsidised)'),
         ('karunyam', 'Karunyam (Charity / Free)'),
+        ('amrutham', 'Amrutham'),
     ], string='IP Patient Category', default='payward', required=True, tracking=True)
 
     assigned_nurse_id = fields.Many2one('hr.employee', string='Assigned Nurse',
@@ -74,6 +76,39 @@ class HospitalInpatient(models.Model):
     ip_advice_ids = fields.One2many('hospital.ip.advice', 'inpatient_id',
                                     string='Advices', copy=True)
     ip_condition_on_discharge = fields.Text(string='Condition on Discharge')
+    pain_score = fields.Selection([
+        ('0', '0 - No Hurt'),
+        ('2', '2 - Hurts Little Bit'),
+        ('4', '4 - Hurts Little More'),
+        ('6', '6 - Hurts Even More'),
+        ('8', '8 - Hurts Whole Lot'),
+        ('10', '10 - Hurts Worst'),
+    ], string='Pain Scale (On Admission)')
+    discharge_pain_score = fields.Selection([
+        ('0', '0 - No Hurt'),
+        ('2', '2 - Hurts Little Bit'),
+        ('4', '4 - Hurts Little More'),
+        ('6', '6 - Hurts Even More'),
+        ('8', '8 - Hurts Whole Lot'),
+        ('10', '10 - Hurts Worst'),
+    ], string='Pain Scale (On Discharge)')
+
+    # ── Referral Info ─────────────────────────────────────────────────────────
+    is_referred = fields.Boolean(string='Referred Patient', default=False)
+    referred_by = fields.Char(string='Referred By')
+    referring_hospital = fields.Char(string='Referring Hospital / Clinic')
+    referral_datetime = fields.Datetime(string='Referral Date & Time')
+    referral_reason = fields.Text(string='Reason for Referral')
+
+    # ── Vitals (Auto-fetched from Screening / Source OP) ──────────────────────
+    height = fields.Float(string='Height (cm)', digits=(5, 1))
+    weight = fields.Float(string='Weight (kg)', digits=(5, 1))
+    bp = fields.Char(string='BP (mmHg)')
+    pulse = fields.Integer(string='Pulse (bpm)')
+    temperature = fields.Float(string='Temperature (°F)', digits=(4, 1))
+    respiratory_rate = fields.Integer(string='Respiratory Rate (/min)')
+    spo2 = fields.Integer(string='SpO2 (%)')
+    grbs = fields.Float(string='GRBS / RBS (mg/dL)')
     observer_intern_ids = fields.Many2many(
         'hospital.intern',
         'inpatient_observer_intern_rel',
@@ -118,6 +153,32 @@ class HospitalInpatient(models.Model):
         'inpatient_id',
         string='Initial Assessments',
     )
+
+    @api.onchange('patient_id', 'source_op_id')
+    def _onchange_patient_screening_vitals(self):
+        for rec in self:
+            if rec.source_op_id:
+                op = rec.source_op_id
+                for fname in ('height', 'weight', 'bp', 'pulse', 'temperature', 'respiratory_rate', 'spo2', 'grbs', 'pain_score'):
+                    if op[fname] and not rec[fname]:
+                        rec[fname] = op[fname]
+            if rec.patient_id:
+                vitals = self.env['hospital.patient.screening'].get_latest_vitals_for_patient(rec.patient_id.id)
+                for fname, val in vitals.items():
+                    if val and not rec[fname]:
+                        rec[fname] = val
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Screening = self.env['hospital.patient.screening']
+        for vals in vals_list:
+            patient_id = vals.get('patient_id')
+            if patient_id:
+                vitals = Screening.get_latest_vitals_for_patient(patient_id)
+                for fname, val in vitals.items():
+                    if val and not vals.get(fname):
+                        vals[fname] = val
+        return super().create(vals_list)
     assessment_count = fields.Integer(
         string='Assessment Count',
         compute='_compute_assessment_count',
@@ -273,10 +334,9 @@ class HospitalInpatient(models.Model):
             rec.test_count = self.env['lab.test.line'].sudo().search_count(
                 [('ip_id', '=', rec.id)])
 
-    # ── Room validation ────────────────────────────────────────────────────────
-    @api.constrains('room_id', 'state')
+    # ── Room / Bed validation ──────────────────────────────────────────────────
+    @api.constrains('room_id', 'bed_id', 'state')
     def _check_room_availability(self):
-    
         for rec in self:
             if not rec.room_id or rec.state in ('draft', 'dis', 'cancel'):
                 continue
@@ -285,17 +345,35 @@ class HospitalInpatient(models.Model):
                     'Room "' + rec.room_id.name + '" is in Under Cleaning. '
                     'Please select a different room.'
                 )
-            conflict = self.search([
-                ('room_id', '=', rec.room_id.id),
-                ('state', 'in', ('reserve', 'admit', 'invoice')),
-                ('id', '!=', rec.id),
-            ], limit=1)
-            if conflict:
-                raise ValidationError(
-                    'Room "' + rec.room_id.name + '" is already occupied by '
-                    + conflict.patient_id.name + ' (' + conflict.name + '). '
-                    + 'Please select a different room.'
-                )
+            if rec.bed_id:
+                if rec.bed_id.state == 'cleaning':
+                    raise ValidationError(
+                        'Bed "' + rec.bed_id.name + '" is in Under Cleaning. '
+                        'Please select a different bed.'
+                    )
+                bed_conflict = self.search([
+                    ('bed_id', '=', rec.bed_id.id),
+                    ('state', 'in', ('reserve', 'admit', 'invoice')),
+                    ('id', '!=', rec.id),
+                ], limit=1)
+                if bed_conflict:
+                    raise ValidationError(
+                        'Bed "' + rec.bed_id.name + '" in Room "' + rec.room_id.name
+                        + '" is already occupied by ' + bed_conflict.patient_id.name
+                        + ' (' + bed_conflict.name + '). Please select a different bed.'
+                    )
+            else:
+                conflict = self.search([
+                    ('room_id', '=', rec.room_id.id),
+                    ('state', 'in', ('reserve', 'admit', 'invoice')),
+                    ('id', '!=', rec.id),
+                ], limit=1)
+                if conflict:
+                    raise ValidationError(
+                        'Room "' + rec.room_id.name + '" is already occupied by '
+                        + conflict.patient_id.name + ' (' + conflict.name + '). '
+                        + 'Please select a free bed or a different room.'
+                    )
 
     # ── write() — update room/bed states on room/bed change ────────────────────
     def write(self, vals):
@@ -306,8 +384,16 @@ class HospitalInpatient(models.Model):
                 if (old_room and new_room_id and
                         old_room.id != new_room_id and
                         rec.state in ('reserve', 'admit', 'invoice')):
-                    old_room.sudo().write({'state': 'avail'})
-                    self.env['patient.room'].browse(new_room_id).sudo().write({'state': 'not'})
+                    still_occupied = self.search_count([
+                        ('room_id', '=', old_room.id),
+                        ('state', 'in', ('reserve', 'admit', 'invoice')),
+                        ('id', '!=', rec.id),
+                    ])
+                    if not still_occupied:
+                        old_room.sudo().write({'state': 'avail'})
+                    new_room_beds = self.env['hospital.bed'].search([('room_id', '=', new_room_id)])
+                    if not new_room_beds or all(b.state != 'avail' for b in new_room_beds):
+                        self.env['patient.room'].browse(new_room_id).sudo().write({'state': 'not'})
         if 'bed_id' in vals:
             for rec in self:
                 old_bed = rec.bed_id
@@ -621,30 +707,93 @@ class HospitalRoomTransfer(models.Model):
     from_room_id = fields.Many2one('patient.room', string='Current Room',
                                     compute='_compute_from_room',
                                     store=True, readonly=True)
+    from_bed_id = fields.Many2one('hospital.bed', string='Current Bed',
+                                   compute='_compute_from_room',
+                                   store=True, readonly=True)
     to_room_id = fields.Many2one('patient.room', string='Transfer To Room',
                                   required=True)
+    to_bed_id = fields.Many2one('hospital.bed', string='Transfer To Bed',
+                                 domain="[('room_id', '=', to_room_id), ('state', '=', 'avail')]")
     transfer_date = fields.Date(string='Transfer Date', required=True,
                                  default=fields.Date.today)
     reason = fields.Text(string='Reason for Transfer')
     authorised_by = fields.Many2one('hr.employee', string='Authorised By')
     state = fields.Selection([('draft', 'Draft'), ('done', 'Done')], default='draft')
 
-    @api.depends('inpatient_id.room_id')
+    @api.depends('inpatient_id.room_id', 'inpatient_id.bed_id')
     def _compute_from_room(self):
         for rec in self:
-            rec.from_room_id = rec.inpatient_id.room_id if rec.inpatient_id else False
+            if rec.state != 'done':
+                rec.from_room_id = rec.inpatient_id.room_id if rec.inpatient_id else False
+                rec.from_bed_id = rec.inpatient_id.bed_id if rec.inpatient_id else False
 
-    def action_confirm_transfer(self):
+    @api.onchange('inpatient_id')
+    def _onchange_inpatient_from_room(self):
+        for rec in self:
+            if rec.inpatient_id and rec.state != 'done':
+                rec.from_room_id = rec.inpatient_id.room_id
+                rec.from_bed_id = rec.inpatient_id.bed_id
+
+    @api.onchange('to_room_id')
+    def _onchange_to_room_id(self):
+        for rec in self:
+            if rec.to_bed_id and rec.to_bed_id.room_id != rec.to_room_id:
+                rec.to_bed_id = False
+
+    def _apply_transfer(self):
         for rec in self:
             if not rec.to_room_id:
                 raise UserError('Please select a room to transfer to.')
-            if rec.to_room_id.state != 'avail':
+            if rec.inpatient_id.room_id == rec.to_room_id and rec.inpatient_id.bed_id == rec.to_bed_id:
+                continue
+            if rec.to_bed_id:
+                if rec.to_bed_id.state != 'avail':
+                    raise UserError(
+                        'Bed "' + rec.to_bed_id.name + '" is not available. '
+                        'Current status: ' + rec.to_bed_id.state
+                    )
+            elif rec.to_room_id.state != 'avail':
                 raise UserError(
                     'Room "' + rec.to_room_id.name + '" is not available. '
                     'Current status: ' + rec.to_room_id.state
                 )
-            # Update IP room → triggers write() → updates room states
-            rec.inpatient_id.sudo().write({'room_id': rec.to_room_id.id})
+            if not rec.from_room_id and rec.inpatient_id:
+                rec.from_room_id = rec.inpatient_id.room_id
+            if not rec.from_bed_id and rec.inpatient_id:
+                rec.from_bed_id = rec.inpatient_id.bed_id
+            # Update IP room & bed → triggers write() → updates room/bed states
+            ip_vals = {'room_id': rec.to_room_id.id}
+            if rec.to_bed_id:
+                ip_vals['bed_id'] = rec.to_bed_id.id
+            rec.inpatient_id.sudo().write(ip_vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('inpatient_id'):
+                ip = self.env['hospital.inpatient'].browse(vals['inpatient_id'])
+                if not vals.get('from_room_id') and ip.room_id:
+                    vals['from_room_id'] = ip.room_id.id
+                if not vals.get('from_bed_id') and ip.bed_id:
+                    vals['from_bed_id'] = ip.bed_id.id
+        records = super().create(vals_list)
+        for rec in records:
+            if rec.state == 'done':
+                rec._apply_transfer()
+        return records
+
+    def write(self, vals):
+        was_done = {rec.id: (rec.state == 'done') for rec in self}
+        res = super().write(vals)
+        if vals.get('state') == 'done':
+            for rec in self:
+                if not was_done.get(rec.id):
+                    rec._apply_transfer()
+        return res
+
+    def action_confirm_transfer(self):
+        for rec in self:
+            rec._apply_transfer()
             rec.state = 'done'
 
 

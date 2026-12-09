@@ -158,8 +158,10 @@ class NurseDailyRecordLine(models.Model):
         help='For "Rounds with Doctor": the doctor who took the round.')
     description = fields.Char(
         string='Details', help='For "Nurses Procedures": the procedure done.')
-    morning = fields.Text(string='Morning')
-    evening = fields.Text(string='Evening')
+    morning_done = fields.Boolean(string='Morning (✓)')
+    morning = fields.Text(string='Morning Notes')
+    evening_done = fields.Boolean(string='Evening (✓)')
+    evening = fields.Text(string='Evening Notes')
     xray = fields.Boolean(string='X-ray')
     usg = fields.Boolean(string='USG')
     ct = fields.Boolean(string='CT')

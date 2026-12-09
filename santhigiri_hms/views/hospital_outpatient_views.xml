@@ -11,6 +11,9 @@
                 <field name="dop_no"/>
                 <field name="uhid_no"/>
             </xpath>
+            <xpath expr="//field[@name='patient_id']" position="attributes">
+                <attribute name="widget"/>
+            </xpath>
             <xpath expr="//field[@name='patient_id']" position="after">
                 <field name="visit_type" widget="badge"
                        decoration-info="visit_type == 'new'"
@@ -48,10 +51,6 @@
         <field name="arch" type="xml">
 
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_open_assessment" type="object"
-                        class="oe_stat_button" icon="fa-stethoscope">
-                    <field name="assessment_count" widget="statinfo" string="Assessment"/>
-                </button>
                 <button name="action_open_procedure_schedule" type="object"
                         class="oe_stat_button" icon="fa-calendar-check-o">
                     <field name="procedure_schedule_count" widget="statinfo" string="Procedure Schedule"/>
@@ -68,6 +67,9 @@
                 </button>
             </xpath>
 
+            <xpath expr="//field[@name='patient_id']" position="attributes">
+                <attribute name="widget"/>
+            </xpath>
             <xpath expr="//field[@name='patient_id']" position="after">
                 <field name="uhid_no" placeholder="UHID No. (Auto or entered)"/>
                 <field name="patient_phone" widget="phone"/>
@@ -98,22 +100,10 @@
             </xpath>
 
             <xpath expr="//button[@name='action_confirm']" position="after">
-                <button name="action_submit_op_record" type="object"
-                        string="SUBMIT OP RECORD" class="btn btn-primary fw-bold"
-                        invisible="state not in ['draft', 'op']"
-                        icon="fa-check-circle"/>
-                <button name="action_receive_registration_fee" type="object"
-                        string="Receive Accounts Payment" class="btn btn-success"
-                        invisible="accounts_payment_status == 'received'"
-                        icon="fa-money"/>
                 <button name="action_outcome_regular" type="object"
                         string="Regular OP Done" class="btn btn-success"
                         invisible="state not in ['op']"
                         icon="fa-check-circle"/>
-                <button name="action_outcome_procedures" type="object"
-                        string="OP + Daily Procedures" class="btn btn-warning"
-                        invisible="state not in ['op']"
-                        icon="fa-clock-o"/>
                 <button name="action_outcome_inpatient" type="object"
                         string="Admit to IP" class="btn btn-danger"
                         invisible="state in ['inpatient', 'cancel']"
@@ -157,6 +147,23 @@
                         <field name="notes" string="Notes" placeholder="e.g. Since 2 years, well-controlled..."/>
                     </list>
                 </field>
+
+                <!-- Screening Vitals & Pain Scale -->
+                <group string="Vitals &amp; Pain Assessment (Auto-fetched from Screening)" class="mb-3">
+                    <group>
+                        <field name="height"/>
+                        <field name="weight"/>
+                        <field name="bp"/>
+                        <field name="pulse"/>
+                        <field name="temperature"/>
+                    </group>
+                    <group>
+                        <field name="respiratory_rate"/>
+                        <field name="spo2"/>
+                        <field name="grbs"/>
+                        <field name="pain_score"/>
+                    </group>
+                </group>
 
                 <!-- 3. Clinical Examination -->
                 <div class="d-flex align-items-center mb-2 mt-4">
@@ -275,7 +282,7 @@
                             icon="fa-calendar-check-o"/>
                 </div>
                 <field name="procedure_prescription_ids" class="mb-4">
-                    <list editable="bottom">
+                    <list editable="bottom" create="0">
                         <field name="reference" string="Ref" readonly="1"/>
                         <field name="procedure_id" string="Procedure / Therapy"
                                context="{'default_is_procedure': True, 'default_type': 'service'}"
@@ -367,11 +374,6 @@
                                    decoration-info="accounts_payment_status == 'waived'"/>
                             <field name="payment_amount_received" widget="monetary" readonly="1"/>
                             <field name="payment_received_date" readonly="1"/>
-                            <button name="action_receive_registration_fee" type="object"
-                                    string="Mark Payment Received by Accounts"
-                                    class="btn btn-outline-success mt-2"
-                                    invisible="accounts_payment_status == 'received'"
-                                    icon="fa-check"/>
                         </group>
                     </group>
                 </page>
@@ -385,6 +387,7 @@
                             <field name="referred_by" string="Referred By (Doctor Name)"/>
                             <field name="referring_hospital" string="Referring Hospital / Clinic"/>
                             <field name="referral_date" string="Referral Date"/>
+                            <field name="referral_datetime" string="Referral Date &amp; Time"/>
                         </group>
                         <group string="Reason">
                             <field name="referral_reason" string="Reason for Referral"
@@ -431,6 +434,9 @@
         <field name="model">hospital.outpatient</field>
         <field name="inherit_id" ref="base_hospital_management.hospital_outpatient_view_search"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='patient_id']" position="attributes">
+                <attribute name="widget"/>
+            </xpath>
             <xpath expr="//field[@name='patient_id']" position="after">
                 <field name="cop_no" string="COP No."/>
                 <field name="dop_no" string="DOP No."/>

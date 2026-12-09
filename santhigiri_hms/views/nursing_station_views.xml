@@ -359,7 +359,7 @@
     <menuitem id="menu_nursing_station_root"
               name="Nursing Station"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="22"/>
+              sequence="9"/>
 
     <!-- ── 1. Inpatient (IP) Nursing ────────────────────────────────────────── -->
     <menuitem id="menu_nursing_ip_root"

@@ -101,9 +101,9 @@
 				<field name="emergency_contact_phone" widget="phone" />
 			</xpath>
 
-            <!-- 5. Add Santhigiri Classification tab BEFORE the Social tab -->
+            <!-- 5. Add Patient Category tab BEFORE the Social tab -->
             <xpath expr="//page[@name='family']" position="after">
-                <page string="Santhigiri Classification"
+                <page string="Patient Category"
                       name="santhigiri_classification">
                     <group>
                         <group string="Patient Registration &amp; Category">
@@ -146,6 +146,9 @@
                  changes. Anchored on the existing "Add Appointment"
                  button by @name (a valid, non-translatable
                  inheritance selector). -->
+			<xpath expr="//button[@name='action_schedule']" position="attributes">
+				<attribute name="string">Move to OP</attribute>
+			</xpath>
 			<xpath expr="//button[@name='action_schedule']" position="after">
 				<button name="action_generate_registration_invoice"
 					type="object"
@@ -185,46 +188,71 @@
 
     <!-- ── Menu Order & Renaming:
          1. Appointments (sequence 1)
-         2. Screening (sequence 2, defined in hospital_screening_views.xml)
-         3. Registration / Reception (sequence 3)
-         4. Laboratory (sequence 4)
-         5. Infrastructure (sequence 5)
-         6. Report (sequence 6)
-         7. Configuration (sequence 7) ────────────────────────── -->
+         2. Registration / Reception (sequence 2)
+         3. Screening (sequence 3, defined in hospital_screening_views.xml)
+         4. Case Records (sequence 4, defined in santhigiri_case_records)
+         5. Laboratory (sequence 5)
+         6. Pharmacy (sequence 6)
+         7. MRD (sequence 7)
+         8. Housekeeping (sequence 8)
+         9. Nursing Station (sequence 9)
+        10. Maintenance & Operations (sequence 10)
+        11. Infrastructure (sequence 11)
+        12. Report (sequence 12)
+        13. Configuration (sequence 13) ────────────────────────── -->
     <menuitem id="base_hospital_management.hospital_menu_appointment"
               name="Appointments"
               parent="base_hospital_management.hospital_menu_root"
               sequence="1"
               groups="base_hospital_management.base_hospital_management_group_receptionist,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_manager"/>
 
-    <menuitem id="base_hospital_management.res_partner_menu"
-              name="Registration / Reception"
-              parent="base_hospital_management.hospital_menu_root"
+    <record id="base_hospital_management.res_partner_menu" model="ir.ui.menu">
+        <field name="name">Registration / Reception</field>
+        <field name="parent_id" ref="base_hospital_management.hospital_menu_root"/>
+        <field name="action" eval="False"/>
+        <field name="sequence" eval="2"/>
+        <field name="group_ids" eval="[(6, 0, [
+            ref('base_hospital_management.base_hospital_management_group_receptionist'),
+            ref('base_hospital_management.base_hospital_management_group_doctor'),
+            ref('santhigiri_hms.group_rmo'),
+            ref('base_hospital_management.base_hospital_management_group_manager')
+        ])]"/>
+    </record>
+
+    <menuitem id="menu_registration_patient"
+              name="Patient"
+              parent="base_hospital_management.res_partner_menu"
               action="base_hospital_management.res_partner_action"
-              sequence="3"
+              sequence="10"
               groups="base_hospital_management.base_hospital_management_group_receptionist,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_manager"/>
+
+    <record id="base_hospital_management.appointment_menu_patient" model="ir.ui.menu">
+        <field name="name">OP / IP Records</field>
+        <field name="parent_id" ref="base_hospital_management.res_partner_menu"/>
+        <field name="sequence" eval="20"/>
+    </record>
 
     <menuitem id="base_hospital_management.hospital_menu_laboratory"
               name="Laboratory"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="4"
+              sequence="5"
               groups="base_hospital_management.base_hospital_management_group_lab_assistant,santhigiri_hms.group_xray_technician,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_manager"/>
 
     <menuitem id="base_hospital_management.hospital_menu_infrastructure"
               name="Infrastructure"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="5"
+              sequence="11"
               groups="base_hospital_management.base_hospital_management_group_manager,base_hospital_management.base_hospital_management_group_receptionist,santhigiri_hms.group_housekeeping,santhigiri_hms.group_office_superintendent,base_hospital_management.base_hospital_management_group_pharmacist,base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo"/>
 
     <menuitem id="base_hospital_management.hospital_report"
               name="Report"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="6"
+              sequence="12"
               groups="base_hospital_management.base_hospital_management_group_manager,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_receptionist"/>
 
     <menuitem id="base_hospital_management.hospital_menu_configuration"
               name="Configuration"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="7"
+              sequence="13"
               groups="base_hospital_management.base_hospital_management_group_manager,base_hospital_management.base_hospital_management_group_receptionist,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_pharmacist,santhigiri_hms.group_dms"/>
 </odoo>

@@ -268,7 +268,7 @@
     <menuitem id="menu_housekeeping_root"
               name="Housekeeping"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="55"
+              sequence="8"
               groups="santhigiri_hms.group_housekeeping,base_hospital_management.base_hospital_management_group_receptionist,santhigiri_hms.group_office_superintendent,base_hospital_management.base_hospital_management_group_manager"/>
 
     <menuitem id="menu_housekeeping_cleaning_queue"
@@ -320,11 +320,11 @@
         ]</field>
     </record>
 
-    <!-- Pharmacy Orders menu — visible to Pharmacist -->
+    <!-- Pharmacy Orders menu — nested under Pharmacy -->
     <menuitem id="menu_pharmacy_orders_root"
               name="Pharmacy Orders"
-              parent="base_hospital_management.hospital_menu_root"
-              sequence="45"
+              parent="base_hospital_management.hospital_pharmacy_menu"
+              sequence="20"
               groups="base_hospital_management.base_hospital_management_group_pharmacist,base_hospital_management.base_hospital_management_group_manager"/>
 
     <menuitem id="menu_ip_pharmacy_orders"
@@ -506,8 +506,10 @@
     </record>
 
     <!-- Infrastructure Submenus -->
-    <!-- Pharmacy: Suresh, Ananya, Lalitha, Kokila (Pharmacist, Manager) -->
+    <!-- Pharmacy: top-level seq 6 after Laboratory -->
     <record id="base_hospital_management.hospital_pharmacy_menu" model="ir.ui.menu">
+        <field name="parent_id" ref="base_hospital_management.hospital_menu_root"/>
+        <field name="sequence" eval="6"/>
         <field name="group_ids" eval="[(6, 0, [
             ref('base_hospital_management.base_hospital_management_group_manager'),
             ref('base_hospital_management.base_hospital_management_group_pharmacist')

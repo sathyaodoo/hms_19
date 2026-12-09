@@ -55,7 +55,9 @@
                                     <field name="usg" optional="show" invisible="activity not in ('radio_sent', 'radio_received')"/>
                                     <field name="ct" optional="show" invisible="activity not in ('radio_sent', 'radio_received')"/>
                                     <field name="mri" optional="show" invisible="activity not in ('radio_sent', 'radio_received')"/>
+                                    <field name="morning_done" optional="show"/>
                                     <field name="morning"/>
+                                    <field name="evening_done" optional="show"/>
                                     <field name="evening"/>
                                 </list>
                             </field>

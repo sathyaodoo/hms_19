@@ -83,8 +83,4 @@
             </p>
         </field>
     </record>
-    <!--    Vaccination menu-->
-    <menuitem id="hospital_vaccination_menu" name="Vaccination" sequence="25"
-              parent="appointment_menu_patient"
-              action="hospital_vaccination_action"/>
 </odoo>

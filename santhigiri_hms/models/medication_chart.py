@@ -85,9 +85,11 @@ class HospitalMedicationChart(models.Model):
 
     def init(self):
         # Old records were saved with Form No 'SAMC/NS2'; correct them on upgrade.
-        self.env.cr.execute(
-            "UPDATE hospital_medication_chart SET form_no = 'SAMC/NS/2' "
-            "WHERE form_no IS NULL OR form_no = 'SAMC/NS2'")
+        self.env.cr.execute("SELECT to_regclass('hospital_medication_chart')")
+        if self.env.cr.fetchone()[0]:
+            self.env.cr.execute(
+                "UPDATE hospital_medication_chart SET form_no = 'SAMC/NS/2' "
+                "WHERE form_no IS NULL OR form_no = 'SAMC/NS2'")
 
     # ------------------------------------------------------------------
     # Printing (Form No: SAMC/NS/2 layout)
@@ -174,5 +176,6 @@ class HospitalMedicationChartLine(models.Model):
     anupana = fields.Char(string='Anupana')
     date = fields.Date(string='Date', default=fields.Date.context_today)
     time = fields.Float(string='Time')
+    remarks = fields.Char(string='Remarks')
     signed_by_id = fields.Many2one(
         'res.users', string='Sign', default=lambda self: self.env.user)

@@ -6,6 +6,30 @@
         <field name="inherit_id" ref="base_hospital_management.patient_lab_test_view_form"/>
         <field name="arch" type="xml">
 
+            <xpath expr="//button[@name='action_view_invoice']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_view_sale_order']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Add Priority, Walk-in & UHID Auto-Fetch -->
+            <xpath expr="//field[@name='test_id']" position="before">
+                <field name="is_walkin"/>
+                <field name="uhid_search" placeholder="Enter UHID to auto-fetch OP/IP order..." invisible="is_walkin"/>
+            </xpath>
+            <xpath expr="//field[@name='patient_id']" position="attributes">
+                <attribute name="invisible">is_walkin</attribute>
+                <attribute name="required">not is_walkin</attribute>
+            </xpath>
+            <xpath expr="//field[@name='patient_id']" position="after">
+                <field name="walkin_patient_name" invisible="not is_walkin" required="is_walkin"/>
+                <field name="walkin_referred_doctor" invisible="not is_walkin"/>
+                <field name="walkin_phone" invisible="not is_walkin"/>
+                <field name="walkin_test_ids" widget="many2many_tags" invisible="not is_walkin or is_radiology"/>
+                <field name="is_radiology"/>
+                <field name="radiology_modality" invisible="not is_radiology"/>
+                <field name="radiology_test_ids" widget="many2many_tags" invisible="not is_radiology"/>
+            </xpath>
             <!-- Add Priority after date field -->
             <xpath expr="//field[@name='date']" position="after">
                 <field name="priority" widget="priority" string="Priority"/>
@@ -21,8 +45,15 @@
                 <attribute name="string">Chemicals</attribute>
             </xpath>
 
-            <!-- Add Clinical Notes + External Lab as new page in notebook -->
+            <!-- Add Clinical Notes + Radiology Report + External Lab as new page in notebook -->
             <xpath expr="//page[@name='Result']" position="before">
+                <page string="Radiology Report" name="radiology_report" invisible="not is_radiology">
+                    <group>
+                        <field name="radiology_findings" placeholder="Radiologist findings / impression..."/>
+                        <field name="radiology_report_filename" invisible="1"/>
+                        <field name="radiology_report_file" filename="radiology_report_filename"/>
+                    </group>
+                </page>
                 <page string="Clinical Notes &amp; External Lab" name="clinical_ext">
                     <group string="Clinical Notes">
                         <field name="clinical_notes"
@@ -100,6 +131,8 @@
                        placeholder="e.g. 12.0 - 15.5 or Negative or &lt;5.0"/>
                 <field name="default_uom_id"
                        string="Default Unit (g/dL, mg/dL, etc.)"/>
+                <field name="is_radiology"/>
+                <field name="radiology_modality" invisible="not is_radiology"/>
             </xpath>
 
            
@@ -116,8 +149,13 @@
         <field name="model">lab.test.line</field>
         <field name="inherit_id" ref="base_hospital_management.lab_test_line_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='patient_id']" position="attributes">
+                <attribute name="widget"/>
+            </xpath>
             <!-- Add priority and clinical notes after patient_type -->
             <xpath expr="//field[@name='patient_type']" position="after">
+                <field name="is_radiology"/>
+                <field name="radiology_modality" invisible="not is_radiology"/>
                 <field name="priority" widget="priority" string="Priority"/>
                 <field name="clinical_notes"
                        string="Clinical Notes (for Lab Tech)"
@@ -137,4 +175,20 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Radiological Investigation & Others Menu & Action under Laboratory -->
+    <record id="action_radiological_investigations" model="ir.actions.act_window">
+        <field name="name">Radiological Investigation &amp; Others</field>
+        <field name="res_model">patient.lab.test</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_radiology', '=', True)]</field>
+        <field name="context">{'default_is_radiology': True}</field>
+    </record>
+
+    <menuitem id="menu_radiological_investigations"
+              name="Radiological Investigation &amp; Others"
+              parent="base_hospital_management.hospital_menu_laboratory"
+              action="action_radiological_investigations"
+              sequence="15"
+              groups="base_hospital_management.base_hospital_management_group_lab_assistant,santhigiri_hms.group_xray_technician,base_hospital_management.base_hospital_management_group_doctor,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_manager"/>
 </odoo>

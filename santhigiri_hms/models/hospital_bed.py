@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class HospitalBed(models.Model):
@@ -8,6 +8,14 @@ class HospitalBed(models.Model):
         'unique (name, room_id)',
         "This bed number already exists in this room!",
     )
+
+    @api.depends('name', 'room_id', 'room_id.name')
+    def _compute_display_name(self):
+        for rec in self:
+            if rec.room_id:
+                rec.display_name = f'{rec.name} ({rec.room_id.name})'
+            else:
+                rec.display_name = rec.name or ''
 
     state = fields.Selection(
         [('avail', 'Available'),

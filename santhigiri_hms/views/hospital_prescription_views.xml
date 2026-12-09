@@ -121,11 +121,4 @@
             </p>
         </field>
     </record>
-
-    <!-- Menus -->
-    <menuitem id="menu_hospital_prescriptions_master"
-              name="Prescriptions Master"
-              parent="base_hospital_management.hospital_menu_appointment"
-              action="action_hospital_prescription"
-              sequence="6"/>
 </odoo>

@@ -68,6 +68,7 @@ class HospitalOutpatient(models.Model):
     )
     referring_hospital = fields.Char(string='Referring Hospital / Clinic')
     referral_date = fields.Date(string='Referral Date')
+    referral_datetime = fields.Datetime(string='Referral Date & Time')
     referral_reason = fields.Text(string='Reason for Referral')
     referral_document_ids = fields.Many2many(
         'ir.attachment',
@@ -75,6 +76,24 @@ class HospitalOutpatient(models.Model):
         'op_id', 'attachment_id',
         string='Referral Letter / Documents',
     )
+
+    # ── Screening Vitals & Pain Scale (Auto-fetched from Screening) ──────────
+    height = fields.Float(string='Height (cm)', digits=(5, 1))
+    weight = fields.Float(string='Weight (kg)', digits=(5, 1))
+    bp = fields.Char(string='BP (mmHg)')
+    pulse = fields.Integer(string='Pulse (bpm)')
+    temperature = fields.Float(string='Temperature (°F)', digits=(4, 1))
+    respiratory_rate = fields.Integer(string='Respiratory Rate (/min)')
+    spo2 = fields.Integer(string='SpO2 (%)')
+    grbs = fields.Float(string='GRBS / RBS (mg/dL)')
+    pain_score = fields.Selection([
+        ('0', '0 - No Hurt'),
+        ('2', '2 - Hurts Little Bit'),
+        ('4', '4 - Hurts Little More'),
+        ('6', '6 - Hurts Even More'),
+        ('8', '8 - Hurts Whole Lot'),
+        ('10', '10 - Hurts Worst'),
+    ], string='Pain Assessment Scale')
 
     # ── Department & Doctor ───────────────────────────────────────────────────
     department_id = fields.Many2one(
@@ -294,6 +313,19 @@ class HospitalOutpatient(models.Model):
         for rec in self:
             rec.inpatient_count = 1 if rec.inpatient_id else 0
 
+    def action_view_test(self):
+        """Show all lab test orders linked to this OP visit regardless of patient_type."""
+        self.ensure_one()
+        return {
+            'name': 'Created Tests',
+            'res_model': 'lab.test.line',
+            'view_mode': 'list,form',
+            'target': 'current',
+            'type': 'ir.actions.act_window',
+            'domain': [('op_id', '=', self.id)],
+            'context': {'default_op_id': self.id, 'default_patient_id': self.patient_id.id},
+        }
+
     def action_open_inpatient(self):
         """Open the linked IP admission form."""
         self.ensure_one()
@@ -469,9 +501,30 @@ class HospitalOutpatient(models.Model):
         next_num = max_num + 1
         return f"{next_num}/{dept_code}"
 
+    @api.onchange('patient_id', 'screening_id')
+    def _onchange_patient_screening_vitals(self):
+        for rec in self:
+            if rec.screening_id:
+                scr = rec.screening_id
+                rec.height = rec.height or scr.height
+                rec.weight = rec.weight or scr.weight
+                rec.bp = rec.bp or scr.blood_pressure
+                rec.pulse = rec.pulse or scr.pulse
+                rec.temperature = rec.temperature or scr.temperature
+                rec.respiratory_rate = rec.respiratory_rate or scr.respiratory_rate
+                rec.spo2 = rec.spo2 or scr.spo2
+                rec.grbs = rec.grbs or scr.blood_sugar_rbs
+                rec.pain_score = rec.pain_score or scr.pain_score
+            elif rec.patient_id:
+                vitals = self.env['hospital.patient.screening'].get_latest_vitals_for_patient(rec.patient_id.id)
+                for fname, val in vitals.items():
+                    if val and not rec[fname]:
+                        rec[fname] = val
+
     # ── Create: Generate UHID, COP, DOP ───────────────────────────────────────
     @api.model_create_multi
     def create(self, vals_list):
+        Screening = self.env['hospital.patient.screening']
         for vals in vals_list:
             # 1. UHID generation for patient if not present
             partner_id = vals.get('patient_id')
@@ -483,6 +536,15 @@ class HospitalOutpatient(models.Model):
                         partner.sudo().write({'uhid_no': uhid})
                     if not vals.get('uhid_no'):
                         vals['uhid_no'] = partner.uhid_no
+                    if not vals.get('patient_phone'):
+                        vals['patient_phone'] = partner.phone or getattr(partner, 'mobile', '') or ''
+                    if not vals.get('patient_age') and partner.age:
+                        vals['patient_age'] = partner.age
+                # Auto-fetch latest screening vitals if not explicitly provided
+                vitals = Screening.get_latest_vitals_for_patient(partner_id)
+                for fname, val in vitals.items():
+                    if val and not vals.get(fname):
+                        vals[fname] = val
 
             # 2. COP Number (Central OP Number)
             if not vals.get('cop_no'):

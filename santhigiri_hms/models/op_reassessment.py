@@ -67,6 +67,14 @@ class HospitalOPReassessment(models.Model):
     bp = fields.Char(string='BP', help='e.g. 120/80 mmHg')
     pr = fields.Integer(string='PR (Pulse Rate, bpm)')
     naadi = fields.Char(string='Naadi', help='Ayurvedic pulse (Naadi Pariksha) findings')
+    pain_score = fields.Selection([
+        ('0', '0 - No Hurt'),
+        ('2', '2 - Hurts Little Bit'),
+        ('4', '4 - Hurts Little More'),
+        ('6', '6 - Hurts Even More'),
+        ('8', '8 - Hurts Whole Lot'),
+        ('10', '10 - Hurts Worst'),
+    ], string='Pain Assessment Scale')
 
     # ── Medication with Route/Dose/Time/Duration/Anupana/Pathya-Apathya ───────
     prescription_ids = fields.One2many('prescription.line', 'reassessment_id',

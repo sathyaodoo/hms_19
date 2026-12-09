@@ -22,12 +22,20 @@ class AdmissionConsent(models.Model):
         string='4. Publication for education (identity hidden)', default=True)
     consent_hospital_transfer = fields.Boolean(
         string='5. Transfer to another hospital if essential', default=True)
+    consent_disclosure_history = fields.Boolean(
+        string='6. Informed Doctor of previous illnesses, allergies & history', default=True)
+    consent_hospital_rules = fields.Boolean(
+        string='7. Understood & agree to abide by Hospital rules & regulations', default=True)
+    consent_explained_understood = fields.Boolean(
+        string='8. Explained in known language & signing by free will', default=True)
     signer_1_name = fields.Char(string='Patient / Representative Name')
-    signer_1_at = fields.Datetime(string='Patient Signed on',
+    signer_1_signature = fields.Binary(string='Patient / Representative Signature', attachment=True)
+    signer_1_at = fields.Datetime(string='Patient Signed Date & Time',
                                   default=fields.Datetime.now)
     signer_2_id = fields.Many2one('res.users', string='Admission Staff',
                                   default=lambda self: self.env.user)
-    signer_2_at = fields.Datetime(string='Staff Signed on',
+    signer_2_signature = fields.Binary(string='Admission Staff Signature', attachment=True)
+    signer_2_at = fields.Datetime(string='Staff Signed Date & Time',
                                   default=fields.Datetime.now)
 
 

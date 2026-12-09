@@ -35,6 +35,11 @@
                         </group>
                         <group>
                             <field name="yes_count"/>
+                            <field name="risk_level" widget="badge"
+                                   decoration-danger="risk_level == 'high'"
+                                   decoration-warning="risk_level == 'moderate'"
+                                   decoration-success="risk_level == 'low'"/>
+                            <field name="vulnerability"/>
                         </group>
                     </group>
                     <group string="Fall Risk Assessment">
@@ -52,6 +57,7 @@
                         </group>
                     </group>
                     <group>
+                        <field name="preventive_actions"/>
                         <field name="remarks"/>
                     </group>
                 </sheet>

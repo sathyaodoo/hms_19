@@ -46,6 +46,8 @@ class HospitalPatientScreening(models.Model):
     patient_category = fields.Selection([
         ('payward', 'Pay Ward'),
         ('jeevanam', 'Jeevanam'),
+        ('karunyam', 'Karunyam'),
+        ('ardram', 'Ardram'),
         ('amrutham', 'Amrutham'),
     ], string='Patient Category', default='payward', tracking=True)
 
@@ -100,6 +102,14 @@ class HospitalPatientScreening(models.Model):
     respiratory_rate = fields.Integer(string='Respiratory Rate (/min)')
     spo2 = fields.Integer(string='SpO2 (%)')
     blood_sugar_rbs = fields.Float(string='Blood Sugar RBS (mg/dL)')
+    pain_score = fields.Selection([
+        ('0', '0 - No Hurt'),
+        ('2', '2 - Hurts Little Bit'),
+        ('4', '4 - Hurts Little More'),
+        ('6', '6 - Hurts Even More'),
+        ('8', '8 - Hurts Whole Lot'),
+        ('10', '10 - Hurts Worst'),
+    ], string='Pain Assessment Scale')
 
     # ── (e) Naadi Recording (Ayurvedic Pulse Examination) ─────────────────────
     naadi_equipment_used = fields.Boolean(string='Recorded by Naadi Equipment?', default=True,
@@ -142,6 +152,14 @@ class HospitalPatientScreening(models.Model):
 
     # ── Link to OP & Destination ──────────────────────────────────────────────
     outpatient_id = fields.Many2one('hospital.outpatient', string='Created OP Record', readonly=True, copy=False)
+
+    # ── Medical History (from Patient) ───────────────────────────────────────
+    prescription_ids = fields.One2many(
+        related='patient_id.prescription_ids', string='Medicines', readonly=False)
+    lab_test_ids = fields.One2many(
+        related='patient_id.lab_test_ids', string='Lab Tests', readonly=False)
+    hospital_vaccination_ids = fields.One2many(
+        related='patient_id.hospital_vaccination_ids', string='Vaccinations', readonly=False)
 
     # ── Computes & Onchanges ──────────────────────────────────────────────────
     @api.onchange('patient_id')
@@ -214,6 +232,33 @@ class HospitalPatientScreening(models.Model):
     def action_cancel(self):
         self.ensure_one()
         self.write({'state': 'cancel'})
+
+    @api.model
+    def get_latest_vitals_for_patient(self, patient_id):
+        """Return latest recorded screening vitals and pain score for a patient."""
+        if not patient_id:
+            return {}
+        scr = self.search(
+            [('patient_id', '=', patient_id)],
+            order='date desc, id desc',
+            limit=1,
+        )
+        if not scr:
+            return {}
+        bp_val = scr.blood_pressure
+        if not bp_val and scr.bp_systolic and scr.bp_diastolic:
+            bp_val = f'{scr.bp_systolic}/{scr.bp_diastolic}'
+        return {
+            'height': scr.height or 0.0,
+            'weight': scr.weight or 0.0,
+            'bp': bp_val or '',
+            'pulse': scr.pulse or 0,
+            'temperature': scr.temperature or 0.0,
+            'respiratory_rate': scr.respiratory_rate or 0,
+            'spo2': scr.spo2 or 0,
+            'grbs': scr.blood_sugar_rbs or 0.0,
+            'pain_score': scr.pain_score or False,
+        }
 
     # ── Move from Screening to OP Action ─────────────────────────────────────
     def action_move_to_op(self):

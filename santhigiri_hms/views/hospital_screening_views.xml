@@ -159,6 +159,7 @@
                                         <field name="blood_sugar_rbs" placeholder="RBS"/>
                                         <span class="text-muted">mg/dL</span>
                                     </div>
+                                    <field name="pain_score"/>
                                 </group>
                             </group>
                         </page>
@@ -198,6 +199,44 @@
                                 <field name="screening_notes" nolabel="1"
                                        placeholder="Any additional screening observations, preliminary doshic assessment, or instructions for the OPD consultant..."/>
                             </group>
+                        </page>
+
+                        <!-- Tab 5: Medical (moved from Patient Registration) -->
+                        <page name="medicine" string="Medical"
+                              groups="base_hospital_management.base_hospital_management_group_lab_assistant,base_hospital_management.base_hospital_management_group_pharmacist,base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_receptionist,base_hospital_management.base_hospital_management_group_manager">
+                            <notebook>
+                                <page string="Medicine">
+                                    <field name="prescription_ids">
+                                        <list editable="bottom" create="0">
+                                            <field name="medicine_id"/>
+                                            <field name="quantity"/>
+                                            <field name="no_intakes"/>
+                                            <field name="time"/>
+                                            <field name="note"/>
+                                        </list>
+                                    </field>
+                                </page>
+                                <page string="Lab Tests">
+                                    <field name="lab_test_ids">
+                                        <list editable="bottom" create="0">
+                                            <field name="test_id"/>
+                                            <field name="date"/>
+                                            <field name="state"/>
+                                        </list>
+                                    </field>
+                                </page>
+                                <page string="Vaccine">
+                                    <field name="hospital_vaccination_ids">
+                                        <list editable="bottom" create="0">
+                                            <field name="patient_id" widget="selection"/>
+                                            <field name="vaccine_product_id"/>
+                                            <field name="vaccine_price"/>
+                                            <field name="vaccine_date"/>
+                                            <field name="dose"/>
+                                        </list>
+                                    </field>
+                                </page>
+                            </notebook>
                         </page>
                     </notebook>
 
@@ -337,12 +376,12 @@
         <field name="target">current</field>
     </record>
 
-    <!-- ══ MENUS: PLACED RIGHT AFTER APPOINTMENTS (SEQUENCE 2) ═════════════ -->
+    <!-- ══ MENUS: PLACED AFTER REGISTRATION / RECEPTION (SEQUENCE 3) ══════ -->
 
     <menuitem id="menu_hospital_screening_root"
               name="Screening"
               parent="base_hospital_management.hospital_menu_root"
-              sequence="2"/>
+              sequence="3"/>
 
     <menuitem id="menu_hospital_screening_today"
               name="Screening Queue (Today)"
