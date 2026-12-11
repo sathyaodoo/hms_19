@@ -1,6 +1,6 @@
 {
     'name': 'Company Wise Menu Visibility',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Technical',
     'summary': 'Show/hide App Menus (Sales, Purchase, Inventory, etc.) based on active company',
     'description': """
