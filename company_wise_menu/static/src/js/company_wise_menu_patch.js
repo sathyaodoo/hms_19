@@ -5,6 +5,7 @@ import { menuService } from "@web/webclient/menus/menu_service";
 import { user } from "@web/core/user";
 import { rpc } from "@web/core/network/rpc";
 import { browser } from "@web/core/browser/browser";
+import { router } from "@web/core/browser/router";
 
 /**
  * Company-wise menu visibility.
@@ -22,19 +23,16 @@ patch(menuService, {
             restrictions = (await rpc("/company_wise_menu/get_restrictions")) || {};
         } catch (error) {
             console.error("company_wise_menu: could not fetch restrictions", error);
-            restrictions = {};
         }
+        const menuRestrictions = restrictions.menus || {};
+        const actionRestrictions = restrictions.actions || {};
+        const modelRestrictions = restrictions.models || {};
 
-        const activeCompanyIds = () => (user.activeCompanies || []).map((c) => c.id);
+        const currentCompanyId = () => user.activeCompany?.id;
+        const companyAllowed = (allowedCompanyIds) =>
+            !allowedCompanyIds || allowedCompanyIds.includes(currentCompanyId());
 
-        const isMenuSelfAllowed = (menuId) => {
-            const allowedCompanyIds = restrictions[String(menuId)];
-            if (!allowedCompanyIds) {
-                return true;
-            }
-            const active = activeCompanyIds();
-            return active.some((cid) => allowedCompanyIds.includes(cid));
-        };
+        const isMenuSelfAllowed = (menuId) => companyAllowed(menuRestrictions[String(menuId)]);
 
         const isAllowed = (menuId) => {
             if (!menuId || menuId === "root") {
@@ -49,6 +47,17 @@ patch(menuService, {
             }
             if (menu.appID && menu.appID !== menuId) {
                 return isMenuSelfAllowed(menu.appID);
+            }
+            return true;
+        };
+
+        // One entry of router.current.actionStack: {action} or {model}
+        const isActionStateAllowed = (state) => {
+            if (state.action !== undefined && state.action !== null) {
+                return companyAllowed(actionRestrictions[String(state.action)]);
+            }
+            if (state.model) {
+                return companyAllowed(modelRestrictions[state.model]);
             }
             return true;
         };
@@ -74,6 +83,14 @@ patch(menuService, {
                 };
             }
             return tree;
+        };
+
+        // URL of the first app allowed for the current company. Plain "/odoo"
+        // is not enough: the web client then opens the first root menu
+        // without going through getApps(), which may be a restricted app.
+        const allowedHomeUrl = () => {
+            const app = result.getApps().find((a) => a.actionID);
+            return app ? `/odoo/action-${app.actionID}` : "/odoo";
         };
 
         let redirecting = false;
@@ -113,23 +130,26 @@ patch(menuService, {
             return originalSetCurrentMenu(menu);
         };
 
-        // If user switched company while on a disallowed app/action URL, redirect immediately
+        // Page (re)load after a company switch: if the URL points to an
+        // action/model of an app restricted to another company (whatever the
+        // URL format: action-<id>, action-<xmlid>, <path>, <model>), leave
+        // before the web client renders it, so the old form cannot be used.
+        const actionStack = router.current.actionStack || [];
         const storedMenuId = Number(browser.sessionStorage.getItem("menu_id"));
-        const actionMatch = window.location.pathname.match(/\/odoo\/action-(\d+)/);
-        const urlActionId = actionMatch ? Number(actionMatch[1]) : null;
-        const hasVisibleMenuForUrlAction = urlActionId
-            ? result.getAll().some((m) => m.actionID === urlActionId && isAllowed(m.id))
-            : true;
-
-        if (urlActionId && !hasVisibleMenuForUrlAction) {
+        if (actionStack.some((state) => !isActionStateAllowed(state))) {
             browser.sessionStorage.removeItem("menu_id");
-            window.location.replace("/odoo");
-            return result;
+            browser.location.replace(allowedHomeUrl());
+            // never resolve: nothing of the restricted page gets rendered
+            return new Promise(() => {});
         }
-
+        if (!actionStack.length && storedMenuId && !isAllowed(storedMenuId)) {
+            // "/odoo" with a restricted app remembered from before the switch
+            browser.sessionStorage.removeItem("menu_id");
+            browser.location.replace(allowedHomeUrl());
+            return new Promise(() => {});
+        }
         if (storedMenuId && !isAllowed(storedMenuId)) {
             browser.sessionStorage.removeItem("menu_id");
-            setTimeout(() => redirectToAllowedApp(), 0);
         }
 
         return result;
