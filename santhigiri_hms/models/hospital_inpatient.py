@@ -6,6 +6,8 @@ from .hospital_procedure_schedule import TIME_SLOTS
 
 class HospitalInpatient(models.Model):
     _inherit = 'hospital.inpatient'
+    _rec_names_search = ['name', 'patient_id.patient_seq',
+                         'patient_id.uhid_no', 'patient_id.name']
 
     patient_category = fields.Selection([
         ('payward', 'Pay Ward (Full Charges)'),
@@ -41,6 +43,7 @@ class HospitalInpatient(models.Model):
     consent_form_ids = fields.Many2many('ir.attachment', 'inpatient_consent_rel',
                                          'inpatient_id', 'attachment_id',
                                          string='Signed Consent Forms')
+    consent_obtained = fields.Boolean(string='Consent Obtained')
     followup_ids = fields.One2many('hospital.followup', 'source_ip_id',
                                     string='Follow-Up Records')
     service_charge = fields.Monetary(string='Service Charges', currency_field='currency_id')
@@ -118,6 +121,8 @@ class HospitalInpatient(models.Model):
 
     # ── Identifiers & Department ───────────────────────────────────────────────
     uhid_no = fields.Char(related='patient_id.uhid_no', store=True, readonly=True, string='UHID No.')
+    patient_age = fields.Integer(related='patient_id.age', string='Age')
+    patient_gender = fields.Selection(related='patient_id.gender', string='Sex')
     cop_no = fields.Char(string='COP No.')
     dop_no = fields.Char(string='DOP No.')
     source_op_id = fields.Many2one(
@@ -693,6 +698,13 @@ class HospitalInpatient(models.Model):
                     + conflict.patient_id.name + ' (' + conflict.name + '). '
                     + 'Please select a different bed.'
                 )
+
+    def action_print_ip_active_list(self):
+        patients = self.search([('state', 'in', ['admit', 'invoice'])], order='hosp_date, id')
+        if not patients:
+            raise UserError('No patients are currently admitted.')
+        return self.env.ref('santhigiri_hms.action_report_ip_list').report_action(
+            patients, data={'ids': patients.ids, 'title': 'IP Active List', 'period': False})
 
 
 class HospitalRoomTransfer(models.Model):

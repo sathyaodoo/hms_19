@@ -102,7 +102,7 @@
                                    readonly="state == 'confirmed'"/>
                         </group>
                         <group string="Pain Assessment">
-                            <field name="pain_score" widget="radio"
+                            <field name="pain_score" widget="pain_scale"
                                    readonly="state == 'confirmed'"/>
                         </group>
                     </group>

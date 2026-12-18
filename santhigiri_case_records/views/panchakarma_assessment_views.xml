@@ -4,7 +4,7 @@
         <field name="name">santhigiri.panchakarma.assessment.form</field>
         <field name="model">santhigiri.panchakarma.assessment</field>
         <field name="arch" type="xml">
-            <form string="Panchakarma Pre-Assessment Chart">
+            <form string="Panchakarma Assessment Chart">
                 <header>
                     <button name="%(action_report_panchakarma_assessment)d" type="action"
                             string="Print" class="btn-primary" icon="fa-print"/>
@@ -23,13 +23,11 @@
                         </group>
                         <group>
                             <field name="assessed_at"/>
-                            <field name="consultant_id"/>
                             <field name="form_no"/>
                         </group>
                     </group>
                     <group>
                         <group string="Treatment">
-                            <field name="diagnosis_id" options="{'no_create': True}"/>
                             <field name="procedure_id" options="{'no_create': True}"/>
                             <field name="duration"/>
                         </group>
@@ -44,6 +42,7 @@
                         <group>
                             <field name="fitness" widget="radio" options="{'horizontal': true}"/>
                             <field name="physician_id" options="{'no_create': True}"/>
+                            <field name="physician_signature" widget="signature"/>
                         </group>
                         <group>
                             <field name="remarks"/>
@@ -59,7 +58,7 @@
         <field name="name">santhigiri.panchakarma.assessment.list</field>
         <field name="model">santhigiri.panchakarma.assessment</field>
         <field name="arch" type="xml">
-            <list string="Panchakarma Pre-Assessment">
+            <list string="Panchakarma Assessment Chart">
                 <field name="name"/>
                 <field name="patient_id"/>
                 <field name="uhid_no"/>
@@ -71,7 +70,7 @@
     </record>
 
     <record id="action_panchakarma_assessment" model="ir.actions.act_window">
-        <field name="name">Panchakarma Pre-Assessment Chart</field>
+        <field name="name">Panchakarma Assessment Chart</field>
         <field name="res_model">santhigiri.panchakarma.assessment</field>
         <field name="view_mode">list,form</field>
     </record>

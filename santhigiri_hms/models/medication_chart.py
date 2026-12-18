@@ -30,7 +30,8 @@ class HospitalMedicationChart(models.Model):
         ondelete='cascade', index=True, tracking=True)
     patient_id = fields.Many2one(
         'res.partner', string="Patient's Name",
-        related='inpatient_id.patient_id', store=True, readonly=True)
+        compute='_compute_patient_id', store=True, readonly=False,
+        domain=[('patient_seq', 'not in', ['New', 'Employee', 'User'])])
     admission_datetime = fields.Datetime(
         string='Admission Date & Time', tracking=True,
         compute='_compute_admission_datetime', store=True, readonly=False)
@@ -38,8 +39,8 @@ class HospitalMedicationChart(models.Model):
         'hr.employee', string='Name of the Consultant',
         related='inpatient_id.attending_doctor_id', store=True,
         readonly=True)
-    uhid_no = fields.Char(string='UHID No.', related='patient_id.uhid_no',
-                          readonly=True)
+    uhid_no = fields.Char(string='UHID No.', compute='_compute_uhid_no',
+                          store=True, readonly=False)
     age = fields.Integer(string='Age', related='patient_id.age',
                          readonly=True)
     gender = fields.Selection(string='Sex', related='patient_id.gender',
@@ -48,6 +49,41 @@ class HospitalMedicationChart(models.Model):
         'hospital.medication.chart.line', 'chart_id',
         string='Medication Administration', copy=True)
     notes = fields.Text(string='Notes')
+
+    @api.depends('inpatient_id')
+    def _compute_patient_id(self):
+        for rec in self:
+            rec.patient_id = rec.inpatient_id.patient_id
+
+    @api.depends('patient_id.uhid_no')
+    def _compute_uhid_no(self):
+        for rec in self:
+            rec.uhid_no = rec.patient_id.uhid_no
+
+    @api.onchange('uhid_no')
+    def _onchange_uhid_no(self):
+        if self.uhid_no and self.uhid_no != self.patient_id.uhid_no:
+            patient = self.env['res.partner'].search(
+                [('uhid_no', '=ilike', self.uhid_no.strip())], limit=1)
+            if not patient:
+                return {'warning': {
+                    'title': _('UHID Not Found'),
+                    'message': _('No patient has UHID %s.', self.uhid_no)}}
+            self.patient_id = patient
+            return self._onchange_patient_id()
+
+    @api.onchange('patient_id')
+    def _onchange_patient_id(self):
+        if self.patient_id and self.inpatient_id.patient_id != self.patient_id:
+            inpatient = self.env['hospital.inpatient'].search(
+                [('patient_id', '=', self.patient_id.id)],
+                order='id desc', limit=1)
+            if not inpatient:
+                return {'warning': {
+                    'title': _('No IP Admission'),
+                    'message': _('%s has no IP admission.',
+                                 self.patient_id.display_name)}}
+            self.inpatient_id = inpatient
 
     @api.depends('inpatient_id')
     def _compute_admission_datetime(self):

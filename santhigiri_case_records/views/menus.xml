@@ -45,6 +45,9 @@
     <menuitem id="menu_op_general_consent" name="General Consent"
               parent="menu_op_case_sheet" sequence="1"
               action="action_general_consent"/>
+    <menuitem id="menu_reception_general_consent" name="General Consent"
+              parent="base_hospital_management.appointment_menu_patient" sequence="1"
+              action="action_general_consent"/>
     <menuitem id="menu_ip_admission_consent" name="Consent for Admission"
               parent="menu_ip_case_sheet" sequence="2"
               action="action_admission_consent"/>
@@ -57,9 +60,13 @@
     <menuitem id="menu_ip_doctor_observation" name="Doctor's Observation Sheet"
               parent="menu_ip_case_sheet" sequence="6"
               action="action_doctor_observation"/>
-    <menuitem id="menu_ip_panchakarma_assessment" name="Panchakarma Pre-Assessment"
-              parent="menu_ip_case_sheet" sequence="15"
+    <menuitem id="menu_ip_panchakarma_assessment" name="Panchakarma Assessment Chart"
+              parent="menu_ip_case_sheet" sequence="10"
               action="action_panchakarma_assessment"/>
+
+    <menuitem id="menu_ip_panchakarma_schedule" name="Panchakarma Schedule"
+              parent="menu_ip_case_sheet" sequence="15"
+              action="action_panchakarma_schedule"/>
 
     <!-- All Initial Assessments (OP and IP together) -->
     <menuitem id="menu_all_initial_assessment" name="All Initial Assessments"
@@ -76,4 +83,17 @@
     <menuitem id="menu_kitchen_checklist" name="Kitchen Infection Checklist"
               parent="menu_infection_control" sequence="2"
               action="action_kitchen_checklist"/>
+
+    <!-- Quality Control Department: top bar (shown once it has submenus) -->
+    <menuitem id="menu_quality_control_root"
+              name="Quality Control Department"
+              parent="base_hospital_management.hospital_menu_root"
+              sequence="90"
+              groups="base_hospital_management.base_hospital_management_group_nurse,base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_nursing_superintendent,santhigiri_hms.group_assistant_matron,santhigiri_hms.group_dietitian"/>
+    <menuitem id="menu_qc_kitchen_checklist" name="Daily Hospital Infection Checklist"
+              parent="menu_quality_control_root" sequence="1"
+              action="action_kitchen_checklist"/>
+    <menuitem id="menu_qc_infection_capa" name="Infection Control"
+              parent="menu_quality_control_root" sequence="2"
+              action="action_infection_capa"/>
 </odoo>

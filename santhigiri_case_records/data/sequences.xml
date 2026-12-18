@@ -79,5 +79,11 @@
             <field name="prefix">PKA/</field>
             <field name="padding">4</field>
         </record>
+        <record id="seq_panchakarma_schedule" model="ir.sequence">
+            <field name="name">Panchakarma Schedule</field>
+            <field name="code">santhigiri.panchakarma.schedule</field>
+            <field name="prefix">PKS/</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

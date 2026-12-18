@@ -5,7 +5,7 @@ NABH & NCISM standard Initial Assessment capturing vitals, nutritional screening
 pain assessment, care plan strategy, consultant digital signature, and orders
 for both Outpatient (OP) visits and Inpatient (IP) admissions.
 """
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -45,7 +45,7 @@ class HospitalOPAssessment(models.Model):
         required=True,
         domain=[('patient_seq', 'not in', ['Employee', 'User', 'New', False])],
     )
-    patient_seq = fields.Char(related='patient_id.patient_seq', store=True, string='Patient No.')
+    patient_seq = fields.Char(string='Patient No.', compute='_compute_patient_seq', store=True, readonly=False)
     doctor_id = fields.Many2one(
         'hr.employee',
         string='Consultant',
@@ -256,7 +256,7 @@ class HospitalOPAssessment(models.Model):
                 rec.room_id = ip.room_id
                 rec.bed_id = ip.bed_id
                 rec.admission_datetime = fields.Datetime.to_datetime(ip.hosp_date) if ip.hosp_date else False
-                rec.registration_datetime = ip.patient_id.registration_datetime or rec.admission_datetime
+                rec.registration_datetime = rec.admission_datetime
             elif rec.outpatient_id:
                 op = rec.outpatient_id
                 rec.patient_id = op.patient_id
@@ -282,7 +282,39 @@ class HospitalOPAssessment(models.Model):
                 rec.uhid_no = p.uhid_no or False
                 rec.cop_no = getattr(p, 'cop_no', False) or False
                 rec.dop_no = getattr(p, 'dop_no', False) or False
-                rec.registration_datetime = p.registration_datetime or False
+
+    @api.depends('patient_id.patient_seq')
+    def _compute_patient_seq(self):
+        for rec in self:
+            rec.patient_seq = rec.patient_id.patient_seq
+
+    @api.onchange('patient_id')
+    def _onchange_patient_id(self):
+        is_ip = self.assessment_type == 'inpatient'
+        visit = self.inpatient_id if is_ip else self.outpatient_id
+        if self.patient_id and visit.patient_id != self.patient_id:
+            visit = self.env['hospital.inpatient' if is_ip else 'hospital.outpatient'].search(
+                [('patient_id', '=', self.patient_id.id)], order='id desc', limit=1)
+            if is_ip:
+                self.inpatient_id = visit
+            else:
+                self.outpatient_id = visit
+            self._compute_patient_info()
+
+    @api.onchange('uhid_no', 'patient_seq')
+    def _onchange_patient_code(self):
+        if self.uhid_no and self.uhid_no != self.patient_id.uhid_no:
+            domain = [('uhid_no', '=ilike', self.uhid_no.strip())]
+        elif self.patient_seq and self.patient_seq != self.patient_id.patient_seq:
+            domain = [('patient_seq', '=ilike', self.patient_seq.strip())]
+        else:
+            return
+        patient = self.env['res.partner'].search(domain, limit=1)
+        if not patient:
+            return {'warning': {'title': _('Patient Not Found'),
+                                'message': _('No patient matches this number.')}}
+        self.patient_id = patient
+        self._onchange_patient_id()
 
     @api.onchange('inpatient_id')
     def _onchange_inpatient_id(self):

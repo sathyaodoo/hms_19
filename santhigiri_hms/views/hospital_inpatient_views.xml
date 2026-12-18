@@ -25,15 +25,17 @@
                 <field name="review_date" string="Review Date"/>
             </xpath>
 
-            <!-- Add ot_charge after operating_doctor_id -->
-            <xpath expr="//field[@name='operating_doctor_id']" position="after">
-                <field name="ot_charge" widget="monetary" string="OT / Surgical Charges"/>
+            <!-- Hide Prescription History and Operating Doctor (fields and data kept) -->
+            <xpath expr="//field[@name='enable_outpatient']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='operating_doctor_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
 
-            <!-- 2. Add nurse + diet after type_admission -->
+            <!-- 2. Add nurse after type_admission -->
             <xpath expr="//field[@name='type_admission']" position="after">
                 <field name="assigned_nurse_id" string="Assigned Nurse"/>
-                <field name="diet_plan_id" string="Diet Plan"/>
             </xpath>
 
             <!-- 3. Add advance fields after reason -->
@@ -81,56 +83,23 @@
 
             <!-- 6. New tabs after Nursing Plan -->
             <xpath expr="//page[@name='Nursing Plan']" position="after">
-                <page string="Vitals" name="treatment_plan">
-                    <group string="Vitals, Referral &amp; Pain Assessment" class="mb-3">
-                        <group>
-                            <field name="pain_score"/>
-                            <field name="discharge_pain_score"/>
-                            <field name="height"/>
-                            <field name="weight"/>
-                            <field name="bp"/>
-                        </group>
-                        <group>
-                            <field name="pulse"/>
-                            <field name="temperature"/>
-                            <field name="respiratory_rate"/>
-                            <field name="grbs"/>
-                            <field name="is_referred"/>
-                            <field name="referred_by" invisible="not is_referred"/>
-                            <field name="referral_datetime" invisible="not is_referred"/>
-                        </group>
-                    </group>
-                </page>
-
-                <page string="Food &amp; Diet" name="food_diet">
-                    <group>
-                        <field name="food_charges_total" widget="monetary"
-                               readonly="1" string="Total Food Charges"/>
-                    </group>
-                    <separator string="Daily Food Supply"/>
-                    <field name="food_supply_ids">
-                        <list editable="bottom">
-                            <field name="supply_date" string="Date"/>
-                            <field name="diet_plan_id" string="Diet Plan"/>
-                            <field name="additional_items" string="Additional Items"/>
-                            <field name="charge" widget="monetary" string="Charge"/>
-                            <field name="bystander_meal" string="Bystander Meal"/>
-                        </list>
-                    </field>
-                </page>
-
                 <page string="Consent &amp; Follow-Up" name="consent">
                     <group string="Consent Forms (Upload signed documents)">
-                        <div class="alert alert-info" style="margin-bottom:10px;">
+                        <div colspan="2" class="alert alert-info" style="margin-bottom:10px;">
                             <strong>How to upload:</strong>
                             Print consent form → Get patient/family signature →
                             Scan → Click upload below.
+                        </div>
+                        <div colspan="2" class="d-flex align-items-center gap-2">
+                            <field name="consent_obtained" nolabel="1"/>
+                            <label for="consent_obtained"/>
                         </div>
                         <field name="consent_form_ids"
                                widget="many2many_binary"
                                string="Signed Consent Forms"
                                nolabel="1"
-                               colspan="2"/>
+                               colspan="2"
+                               invisible="not consent_obtained and not consent_form_ids"/>
                     </group>
                     <separator string="Follow-Up Appointments"/>
                     <field name="followup_ids">
@@ -138,24 +107,6 @@
                             <field name="followup_date" string="Date"/>
                             <field name="reason" string="Instructions"/>
                             <field name="status" widget="badge"/>
-                        </list>
-                    </field>
-                </page>
-                                <page string="Observing Interns" name="ip_interns">
-                    <field name="observer_intern_ids" widget="many2many_tags"
-                           domain="[('state','=','active')]"
-                           string="Interns observing this patient"/>
-                    <separator string="Ward Round Logs"/>
-                    <field name="ward_round_ids" readonly="1">
-                        <list>
-                            <field name="date"/>
-                            <field name="intern_id" string="Intern"/>
-                            <field name="supervising_doctor_id" string="Supervisor"/>
-                            <field name="bp_systolic" string="BP Sys"/>
-                            <field name="bp_diastolic" string="BP Dia"/>
-                            <field name="temperature" string="Temp"/>
-                            <field name="bmi"/>
-                            <field name="is_signed_off" string="Signed"/>
                         </list>
                     </field>
                 </page>
@@ -216,6 +167,15 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//page[@name='surgery']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[.//field[@name='bed_type']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='payments']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='public']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
 

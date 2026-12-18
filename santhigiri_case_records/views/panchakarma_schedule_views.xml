@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_panchakarma_schedule_form" model="ir.ui.view">
+        <field name="name">santhigiri.panchakarma.schedule.form</field>
+        <field name="model">santhigiri.panchakarma.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Panchakarma Schedule">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                            <field name="uhid_no"/>
+                        </group>
+                        <group>
+                            <field name="room_id"/>
+                            <field name="bed_id"/>
+                            <field name="consultant_id"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="time_from" widget="float_time"/>
+                            <field name="time_to" widget="float_time"/>
+                            <field name="procedure_id" options="{'no_create': True}"/>
+                            <field name="medicine_id" options="{'no_create': True}"/>
+                            <field name="duration"/>
+                            <field name="location"/>
+                            <field name="notes"/>
+                            <field name="treatment_room_id" options="{'no_create': True}"/>
+                            <field name="therapist_id" options="{'no_create': True}"/>
+                            <field name="therapist_signature" widget="signature"/>
+                            <field name="consultant_signature" widget="signature"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_panchakarma_schedule_list" model="ir.ui.view">
+        <field name="name">santhigiri.panchakarma.schedule.list</field>
+        <field name="model">santhigiri.panchakarma.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Panchakarma Schedule">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="gender"/>
+                <field name="uhid_no"/>
+                <field name="room_id"/>
+                <field name="bed_id"/>
+                <field name="consultant_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_panchakarma_schedule" model="ir.actions.act_window">
+        <field name="name">Panchakarma Schedule</field>
+        <field name="res_model">santhigiri.panchakarma.schedule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
