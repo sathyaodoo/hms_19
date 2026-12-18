@@ -153,12 +153,12 @@
     </template>
 
     <record id="action_report_panchakarma_assessment" model="ir.actions.report">
-        <field name="name">Panchakarma Pre-Assessment Chart</field>
+        <field name="name">Panchakarma Assessment Chart</field>
         <field name="model">santhigiri.panchakarma.assessment</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">santhigiri_case_records.report_panchakarma_assessment</field>
         <field name="report_file">santhigiri_case_records.report_panchakarma_assessment</field>
-        <field name="print_report_name">'Panchakarma Pre-Assessment - %s' % (object.patient_id.name or object.name)</field>
+        <field name="print_report_name">'Panchakarma Assessment - %s' % (object.patient_id.name or object.name)</field>
         <field name="binding_model_id" ref="model_santhigiri_panchakarma_assessment"/>
         <field name="binding_type">report</field>
         <field name="paperformat_id" ref="paperformat_case_sheet"/>
@@ -175,7 +175,7 @@
                         .pka-sec { font-weight: bold; margin: 6mm 0 1mm 0; }
                     </style>
                     <div class="cr-page" t-att-style="'' if o_last else 'page-break-after: always;'">
-                        <t t-set="title" t-value="'Panchakarma Pre-Assessment Chart'"/>
+                        <t t-set="title" t-value="'Panchakarma Assessment Chart'"/>
                         <t t-call="santhigiri_case_records.report_header"/>
                         <table class="cr-info"><tr>
                             <td class="cr-lbl">Form No : <t t-out="o.form_no"/></td>
@@ -186,10 +186,8 @@
                         <table class="cr-grid pka">
                             <tr><td class="cr-label">Name</td><td t-out="o.patient_id.name or ''"/>
                                 <td class="cr-label">UHID No.</td><td t-out="o.uhid_no or ''"/></tr>
-                            <tr><td class="cr-label">Age / Sex</td><td><t t-out="o.age or ''"/> / <t t-out="o._sel_label('gender')"/></td>
-                                <td class="cr-label">IP No.</td><td t-out="o.ip_no or ''"/></tr>
-                            <tr><td class="cr-label">Consulting Physician</td><td t-out="o.consultant_id.name or ''"/>
-                                <td class="cr-label">Diagnosis (Ayurveda)</td><td t-out="o.diagnosis_id.name or ''"/></tr>
+                            <tr><td class="cr-label">Age</td><td t-out="o.age or ''"/>
+                                <td class="cr-label">Sex</td><td t-out="o._sel_label('gender')"/></tr>
                             <tr><td class="cr-label">Planned Panchakarma</td><td t-out="o.procedure_id.name or ''"/>
                                 <td class="cr-label">Duration of Treatment</td><td t-out="o.duration or ''"/></tr>
                         </table>
@@ -209,7 +207,7 @@
                         <div class="cr-pre" style="min-height:30mm; border-bottom:1px solid #222;" t-out="o.remarks or ''"/>
                         <table class="cr-grid pka" style="margin-top:10mm;">
                             <thead><tr><th style="width:30%;"/><th>Name</th><th style="width:30%;">Signature</th></tr></thead>
-                            <tr><td class="cr-label">Physician</td><td t-out="o.physician_id.name or ''"/><td/></tr>
+                            <tr><td class="cr-label">Physician</td><td t-out="o.physician_id.name or ''"/><td><img t-if="o.physician_signature" t-att-src="image_data_uri(o.physician_signature)" style="max-height:15mm;"/></td></tr>
                         </table>
                         <t t-call="santhigiri_case_records.report_footer"/>
                     </div>

@@ -3,7 +3,7 @@ from odoo import fields, models
 
 class PanchakarmaAssessment(models.Model):
     _name = 'santhigiri.panchakarma.assessment'
-    _description = 'Panchakarma Pre-Assessment Chart'
+    _description = 'Panchakarma Assessment Chart'
     _inherit = ['santhigiri.case.sheet.mixin']
     _order = 'id desc'
     _sequence_code = 'santhigiri.panchakarma.assessment'
@@ -11,9 +11,6 @@ class PanchakarmaAssessment(models.Model):
 
     assessed_at = fields.Datetime(string='Date & Time', required=True,
                                   default=fields.Datetime.now)
-    diagnosis_id = fields.Many2one(
-        'hospital.ip.diagnosis', string='Ayurvedic Diagnosis',
-        domain="[('inpatient_id', '=', inpatient_id)]")
     procedure_id = fields.Many2one('product.template',
                                    string='Planned Panchakarma',
                                    domain=[('is_procedure', '=', True)])
@@ -28,3 +25,4 @@ class PanchakarmaAssessment(models.Model):
     physician_id = fields.Many2one(
         'hr.employee', string='Physician', domain=[('doctor', '=', True)],
         default=lambda self: self.env.user.employee_id)
+    physician_signature = fields.Binary(string='Physician Signature', attachment=True)

@@ -21,6 +21,8 @@ from odoo.exceptions import UserError
 
 class HospitalOutpatient(models.Model):
     _inherit = 'hospital.outpatient'
+    _rec_names_search = ['op_reference', 'uhid_no', 'patient_id.patient_seq',
+                         'patient_id.name']
 
     # ── Identifiers: UHID, COP, DOP ───────────────────────────────────────────
     uhid_no = fields.Char(

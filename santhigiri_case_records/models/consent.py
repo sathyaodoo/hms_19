@@ -95,16 +95,34 @@ class GeneralConsent(models.Model):
         domain=[('patient_seq', 'not in', ['New', 'Employee', 'User'])])
     age = fields.Integer(related='patient_id.age', string='Age')
     gender = fields.Selection(related='patient_id.gender', string='Sex')
+    address = fields.Char(string='Address', compute='_compute_address')
+    zip = fields.Char(related='patient_id.zip', string='Pin code')
     consent_at = fields.Datetime(string='Date & Time', required=True,
                                  default=fields.Datetime.now)
     doctor_id = fields.Many2one('hr.employee', string="Doctor's Name",
                                 domain=[('doctor', '=', True)])
+    consent_treatment = fields.Boolean(
+        string='1. Consultation, examination & treatment', default=True)
+    consent_rules = fields.Boolean(
+        string='2. Follow hospital rules & regulations', default=True)
+    consent_no_damage = fields.Boolean(
+        string='3. No damage to resources, pay compensation', default=True)
+    consent_no_narcotics = fields.Boolean(
+        string='4. No narcotics, alcohol, tobacco or misbehaviour', default=True)
+    consent_pay_bill = fields.Boolean(string='5. Agree to pay the bill', default=True)
     patient_signature = fields.Binary(string='Signature of the Patient')
     witness_name = fields.Char(string='Witness / Relative')
     witness_signature = fields.Binary(string='Signature of the Witness')
     translator_name = fields.Char(string='Translator')
     translator_signature = fields.Binary(string='Signature of the Translator')
     translator_at = fields.Datetime(string='Translated on')
+
+    @api.depends('patient_id')
+    def _compute_address(self):
+        for rec in self:
+            p = rec.patient_id
+            rec.address = ', '.join(
+                x for x in (p.street, p.street2, p.city, p.state_id.name) if x)
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -82,7 +82,7 @@
             </tr>
             <tr>
                 <th>Pain Assessment</th>
-                <td><span t-field="doc.pain_score"/></td>
+                <td><t t-call="santhigiri_hms.report_pain_scale"/></td>
             </tr>
             <tr>
                 <th>Complaint Duration</th>

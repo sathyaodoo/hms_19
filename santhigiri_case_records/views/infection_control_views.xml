@@ -12,8 +12,8 @@
                 <sheet>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
                     <group>
-                        <group><field name="date"/></group>
                         <group><field name="form_no"/></group>
+                        <group><field name="date"/></group>
                     </group>
                     <notebook>
                         <page string="Observations" name="observations">
@@ -23,11 +23,12 @@
                                     <field name="observation"/>
                                     <field name="suggestion"/>
                                     <field name="responsible_id"/>
-                                    <field name="implemented_by_id"/>
-                                    <button name="action_mark_implemented" type="object"
-                                            string="Implemented" icon="fa-check"
-                                            invisible="implemented_by_id"/>
-                                    <field name="verified_by_id"/>
+                                    <field name="implemented_by_id" readonly="0"/>
+                                    <field name="implemented_signature" widget="signature"
+                                           options="{'size': [0, 40]}"/>
+                                    <field name="verified_by_id" readonly="0"/>
+                                    <field name="verified_signature" widget="signature"
+                                           options="{'size': [0, 40]}"/>
                                     <button name="action_mark_verified" type="object"
                                             string="Verify (ICN)" icon="fa-check-square-o"
                                             invisible="verified_by_id or not implemented_by_id"
@@ -91,20 +92,12 @@
                             groups="base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_nursing_superintendent"/>
                 </header>
                 <sheet>
-                    <group>
-                        <group><field name="date"/><field name="form_no"/></group>
-                        <group>
-                            <field name="checked_by_id"/>
-                            <field name="verified_by_id"/>
-                            <field name="verified_at"/>
-                        </group>
-                    </group>
+                    <group><field name="form_no"/><field name="date"/></group>
                     <group string="Checklist">
                         <group>
                             <field name="general_cleanliness" widget="radio" options="{'horizontal': true}"/>
                             <field name="caps_gloves" widget="radio" options="{'horizontal': true}"/>
                             <field name="handwash" widget="radio" options="{'horizontal': true}"/>
-                            <field name="utensils_cleaning" widget="radio" options="{'horizontal': true}"/>
                             <field name="serving_hygiene" widget="radio" options="{'horizontal': true}"/>
                             <field name="fridge" widget="radio" options="{'horizontal': true}"/>
                             <field name="cooking_area" widget="radio" options="{'horizontal': true}"/>
@@ -116,7 +109,17 @@
                             <field name="bmw_segregation" widget="radio" options="{'horizontal': true}"/>
                         </group>
                     </group>
-                    <group><field name="remarks"/></group>
+                    <group>
+                       
+                        <group>
+                            <field name="checked_by_id"/>
+                            <field name="checked_by_signature" widget="signature"/>
+                           </group>
+                        <group>
+                         <field name="verified_by_id"/>
+                            <field name="verified_signature" widget="signature"/>
+                        </group>
+                    </group>
                 </sheet>
                 <chatter/>
             </form>

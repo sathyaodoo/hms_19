@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_ip_list" model="report.paperformat">
+        <field name="name">IP List (A4 Landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">35</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">30</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_ip_list" model="ir.actions.report">
+        <field name="name">IP List</field>
+        <field name="model">hospital.inpatient</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_hms.report_ip_list</field>
+        <field name="report_file">santhigiri_hms.report_ip_list</field>
+        <field name="paperformat_id" ref="paperformat_ip_list"/>
+    </record>
+
+    <template id="report_ip_list">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h4 class="text-center mb-1" t-out="title"/>
+                    <p class="text-end small mb-2">Printed on: <t t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %I:%M %p')"/></p>
+                    <table class="table table-sm table-bordered" style="font-size: 9pt;">
+                        <thead>
+                            <tr>
+                                <th>Sl No</th>
+                                <th>IP No</th>
+                                <th>UHID</th>
+                                <th>Patient Name</th>
+                                <th>Age/Sex</th>
+                                <th>Room No</th>
+                                <th>Bed</th>
+                                <th>Ward</th>
+                                <th>Consultant</th>
+                                <th>Department</th>
+                                <th>IP Category</th>
+                                <th>Admission Date</th>
+                                <th t-if="period">Discharge Date</th>
+                                <th t-if="period">Status</th>
+                                <th>Days</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                          <t t-foreach="groups" t-as="g">
+                            <tr t-if="g[0]">
+                                <td t-att-colspan="15 if period else 13" class="fw-bold" style="background-color: #f2f2f2;">
+                                    <t t-out="g[0]"/> (<t t-out="len(g[1])"/>)
+                                </td>
+                            </tr>
+                            <tr t-foreach="g[1]" t-as="o">
+                                <td class="text-center" t-out="o_index + 1"/>
+                                <td t-out="o.name"/>
+                                <td t-out="o.uhid_no or ''"/>
+                                <td t-out="o.patient_id.name"/>
+                                <td><t t-out="o.patient_age or ''"/><t t-if="o.patient_gender"> / <t t-out="dict(o._fields['patient_gender']._description_selection(o.env)).get(o.patient_gender)"/></t></td>
+                                <td t-out="o.room_id.name or ''"/>
+                                <td t-out="o.bed_id.name or ''"/>
+                                <td t-out="o.ward_id.display_name or ''"/>
+                                <td t-out="o.attending_doctor_id.name or ''"/>
+                                <td t-out="o.department_id.display_name or ''"/>
+                                <td t-out="dict(o._fields['patient_category']._description_selection(o.env)).get(o.patient_category, '')"/>
+                                <td t-out="o.hosp_date.strftime('%d/%m/%Y') if o.hosp_date else ''"/>
+                                <td t-if="period" t-out="o.discharge_date.strftime('%d/%m/%Y') if o.discharge_date else ''"/>
+                                <td t-if="period" t-out="dict(o._fields['state']._description_selection(o.env)).get(o.state, '')"/>
+                                <td class="text-center" t-out="o.admit_days"/>
+                            </tr>
+                          </t>
+                        </tbody>
+                    </table>
+                    <p class="small"><strong>Total: <t t-out="len(docs)"/></strong></p>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

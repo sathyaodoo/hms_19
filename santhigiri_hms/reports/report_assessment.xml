@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="paperformat_initial_assessment" model="report.paperformat">
+        <field name="name">Initial Assessment Sheet (A4)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
     <record id="action_report_op_assessment" model="ir.actions.report">
         <field name="name">Initial Assessment Sheet</field>
         <field name="model">hospital.op.assessment</field>
@@ -7,214 +22,213 @@
         <field name="report_name">santhigiri_hms.report_op_assessment</field>
         <field name="print_report_name">'Initial_Assessment_' + (object.reference or '')</field>
         <field name="binding_model_id" ref="model_hospital_op_assessment"/>
+        <field name="paperformat_id" ref="paperformat_initial_assessment"/>
     </record>
 
     <template id="report_op_assessment">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
                 <t t-call="web.basic_layout">
-                    <div class="page">
-                        <div class="text-center">
-                            <p>Gurucharanam Saranam</p>
-                            <h3>Santhigiri Ayurveda Medical College Hospital</h3>
-                            <h4><i>Initial Assessment Sheet - <t t-esc="'I P' if doc.assessment_type == 'inpatient' else 'O P'"/></i></h4>
-                            <p>Form No : <t t-esc="'SAMC/CS/IP/11' if doc.assessment_type == 'inpatient' else 'SAMC/CS/11'"/></p>
+                    <t t-set="is_ip" t-value="doc.assessment_type == 'inpatient'"/>
+                    <style>
+                        .ias { font-family: "DejaVu Sans", Arial, sans-serif; color: #006943; font-size: 10pt; }
+                        .ias table { border-collapse: collapse; width: 100%; }
+                        .ias table, .ias thead, .ias tbody, .ias tr { border: 0 !important; }
+                        .ias td, .ias th { border: 0 !important; padding: 0 !important; vertical-align: bottom; background: transparent !important; }
+                        .ias .guru { text-align: center; color: #94c11c; font-size: 10pt; }
+                        .ias .hosp { color: #94c11c; font-size: 16pt; white-space: nowrap; vertical-align: middle; }
+                        .ias .logo { text-align: right; vertical-align: middle; }
+                        .ias .logo img { height: 13mm; }
+                        .ias .dots { border-top: 3px dotted #6aa791; margin: 2mm 0; }
+                        .ias .title { text-align: center; font-style: italic; font-size: 14pt; margin: 2mm 0 1mm 0; }
+                        .ias .info td { height: 7mm; white-space: nowrap; }
+                        .ias .lbl { width: 1%; padding-right: 1mm !important; }
+                        .ias .fill { border-bottom: 1px solid #006943 !important; color: #222; padding-left: 1mm !important; }
+                        .ias .box { display: inline-block; width: 3.5mm; height: 3.5mm; border: 1px solid #006943; border-radius: 0.8mm;
+                                    font-size: 8pt; line-height: 3.5mm; text-align: center; vertical-align: middle; color: #222; }
+                        .ias .rule { border-top: 1px solid #006943; margin: 3mm 0 5mm 0; }
+                        .ias .head { font-size: 11pt; margin: 2mm 0 1mm 0; }
+                        .ias .vitals td { height: 7.5mm; vertical-align: middle; white-space: nowrap; }
+                        .ias .vbox { border: 1px solid #006943 !important; color: #222; text-align: center; width: 16%; }
+                        .ias .gap { width: 8%; }
+                        .ias .val { color: #222; white-space: pre-line; margin: 1mm 0 3mm 0; }
+                        .ias .grid { margin-top: 1mm; table-layout: fixed; }
+                        .ias .grid th { background: #006943 !important; color: #fff; font-weight: normal; text-align: center;
+                                        vertical-align: middle; padding: 2mm 1mm !important; border: 1px solid #006943 !important; }
+                        .ias .grid td { border-left: 1px solid #006943 !important; border-right: 1px solid #006943 !important;
+                                        color: #222; vertical-align: top; padding: 1mm 1.5mm !important; height: 7mm; word-wrap: break-word; }
+                        .ias .grid tr:last-child td { border-bottom: 1px solid #006943 !important; }
+                        .ias .center { text-align: center; }
+                        .ias .address { color: #006943; font-size: 10pt; line-height: 1.6; }
+                    </style>
+                    <div class="page ias">
+                        <div class="guru">Gurucharanam Saranam</div>
+                        <table><tr>
+                            <td class="hosp">Santhigiri Ayurveda Medical College Hospital</td>
+                            <td class="logo"><img src="/santhigiri_hms/static/src/img/santhigiri_logo.png"/></td>
+                        </tr></table>
+                        <div class="dots"/>
+                        <div class="title">Initial Assessment Sheet - <t t-out="'I P' if is_ip else 'O P'"/></div>
+
+                        <table class="info"><tr>
+                            <td class="lbl">Form No : <t t-out="'SAMC/CS/IP/11' if is_ip else 'SAMC/CS/11'"/></td>
+                            <td/>
+                            <td class="lbl">Date :</td>
+                            <td class="fill" style="width:13%;"><t t-out="doc.assessment_date_display or ''"/></td>
+                            <td class="lbl">&#160;Time :</td>
+                            <td class="fill" style="width:9%;"><t t-out="doc.assessment_time_display or ''"/></td>
+                        </tr></table>
+                        <table class="info"><tr>
+                            <td class="lbl">Patient&#8217;s Name :</td>
+                            <td class="fill"><t t-out="doc.patient_id.name or ''"/></td>
+                            <td class="lbl">&#160;Age :</td>
+                            <td class="fill" style="width:7%;"><t t-out="doc.patient_id.age or ''"/></td>
+                            <td class="lbl">&#160;Sex : Male</td>
+                            <td class="lbl"><span class="box"><t t-if="doc.patient_id.gender == 'male'">&#10003;</t></span></td>
+                            <td class="lbl">&#160;&#160;Female</td>
+                            <td class="lbl"><span class="box"><t t-if="doc.patient_id.gender == 'female'">&#10003;</t></span></td>
+                        </tr></table>
+                        <table class="info"><tr>
+                            <td class="lbl">UHID No :</td>
+                            <td class="fill" style="width:18%;"><t t-out="doc.uhid_no or ''"/></td>
+                            <t t-if="is_ip">
+                                <td class="lbl">&#160;IP No. :</td>
+                                <td class="fill" style="width:20%;"><t t-out="doc.ip_no or ''"/></td>
+                                <td class="lbl">&#160;Ward / Bed :</td>
+                                <td class="fill"><t t-out="' / '.join(x for x in (doc.ward_id.ward_no, doc.bed_id.name) if x)"/></td>
+                            </t>
+                            <t t-else="">
+                                <td class="lbl">&#160;COP No. :</td>
+                                <td class="fill" style="width:22%;"><t t-out="doc.cop_no or ''"/></td>
+                                <td class="lbl">&#160;DOP No. :</td>
+                                <td class="fill"><t t-out="doc.dop_no or ''"/></td>
+                            </t>
+                        </tr></table>
+                        <table class="info"><tr>
+                            <td class="lbl">Department :</td>
+                            <td class="fill" style="width:38%;"><t t-out="doc.department_id.name or ''"/></td>
+                            <td class="lbl">&#160;Consultant :</td>
+                            <td class="fill"><t t-out="doc.doctor_id.name or ''"/></td>
+                        </tr></table>
+                        <div class="rule"/>
+
+                        <div class="head">VITALS</div>
+                        <table class="vitals">
+                            <tr>
+                                <td>Respiratory rate</td><td class="vbox"><t t-out="doc.respiratory_rate or ''"/></td><td class="gap"/>
+                                <td>Heart rate</td><td class="vbox"><t t-out="doc.heart_rate or ''"/></td><td class="gap"/>
+                                <td>Pulse Rate</td><td class="vbox"><t t-out="doc.pulse_rate or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td>Height</td><td class="vbox"><t t-out="doc.height or ''"/></td><td class="gap"/>
+                                <td>Weight</td><td class="vbox"><t t-out="doc.weight or ''"/></td><td class="gap"/>
+                                <td>BMI</td><td class="vbox"><t t-out="doc.bmi or ''"/></td>
+                            </tr>
+                            <tr>
+                                <td>BP</td><td class="vbox"><t t-out="doc.bp or ''"/></td><td class="gap"/>
+                                <td>Temp.</td><td class="vbox"><t t-out="doc.temperature or ''"/></td><td class="gap"/>
+                                <td>GRBS</td><td class="vbox"><t t-out="doc.grbs or ''"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="info" style="margin-top:4mm; width:auto;"><tr>
+                            <td class="lbl">Nutritional screening :&#160;</td>
+                            <t t-foreach="doc._fields['nutritional_screening'].selection" t-as="opt">
+                                <td class="lbl">&#160;<t t-out="opt[1]"/>&#160;</td>
+                                <td class="lbl"><span class="box"><t t-if="doc.nutritional_screening == opt[0]">&#10003;</t></span>&#160;</td>
+                            </t>
+                        </tr></table>
+
+                        <div style="margin-top:3mm;">Presenting complaints and duration :</div>
+                        <div class="val" style="min-height:62mm;"><t t-out="doc.presenting_complaints or (doc.outpatient_id.chief_complaint if doc.outpatient_id else False) or (doc.inpatient_id.reason if doc.inpatient_id else False) or ''"/><t t-if="doc.complaint_duration"> (<t t-out="doc.complaint_duration"/>)</t></div>
+
+                        <table><tr>
+                            <td style="width:24%; vertical-align:middle; line-height:1.8;">Pain Assessment<br/>(Wherever applicable)</td>
+                            <td style="vertical-align:middle;"><t t-call="santhigiri_hms.report_pain_scale"/></td>
+                        </tr></table>
+
+                        <div style="margin-top:3mm;">Current Medication:</div>
+                        <div class="val"><t t-out="doc.current_medication or ''"/></div>
+                        <div>Treatment History:</div>
+                        <div class="val"><t t-out="doc.treatment_history or ''"/></div>
+                        <div>History of Allergy:</div>
+                        <div class="val"><t t-out="doc.patient_id.allergy_summary or 'NIL'"/></div>
+                        <div>Investigations Recommended:</div>
+                        <div class="val"><t t-out="doc.investigations_recommended or ''"/></div>
+                        <div>Diagnosis :</div>
+                        <div class="val"><t t-out="(doc.outpatient_id.provisional_diagnosis if doc.outpatient_id else False) or (doc.inpatient_id.reason if doc.inpatient_id else False) or ''"/></div>
+
+                        <div class="dots"/>
+                        <div class="address">
+                            <div>Olasseri P.O., Kodumbu, Palakkad - 678 551</div>
+                            <div>&#9742; +91 491 2574574, 2574343 &#160; &#9993; samc@santhigiriashram.org &#160; &#127760; www.santhigiriashram.org</div>
                         </div>
-                        <table class="table table-borderless">
-                            <tr>
-                                <td>
-                                    <strong t-if="doc.assessment_type == 'inpatient'">Date &amp; Time of Admission:</strong>
-                                    <strong t-else="">Date &amp; Time of Registration:</strong>
-                                    <t t-if="doc.assessment_type == 'inpatient'">
-                                        <t t-esc="doc.admission_date_display"/> <t t-esc="doc.admission_time_display"/>
-                                    </t>
-                                    <t t-else="">
-                                        <t t-esc="doc.registration_date_display"/> <t t-esc="doc.registration_time_display"/>
-                                    </t>
-                                </td>
-                                <td><strong>Date &amp; Time of Assessment:</strong>
-                                    <t t-esc="doc.assessment_date_display"/> <t t-esc="doc.assessment_time_display"/></td>
-                            </tr>
-                            <tr>
-                                <td colspan="2"><strong>Patient's Name:</strong>
-                                    <t t-esc="doc.patient_id.name"/></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Age:</strong> <t t-esc="doc.patient_id.age"/></td>
-                                <td><strong>Sex:</strong> <t t-esc="doc.patient_id.gender"/></td>
-                            </tr>
-                            <tr>
-                                <td><strong>UHID No:</strong> <t t-esc="doc.uhid_no"/></td>
-                                <td t-if="doc.assessment_type == 'inpatient'">
-                                    <strong>IP No:</strong> <t t-esc="doc.ip_no"/>
-                                </td>
-                                <td t-else="">
-                                    <strong>COP No:</strong> <t t-esc="doc.cop_no"/>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td t-if="doc.assessment_type == 'inpatient'">
-                                    <strong>Ward / Bed:</strong> <t t-esc="(doc.ward_id.name or '') + ' / ' + (doc.bed_id.name or '')"/>
-                                </td>
-                                <td t-else="">
-                                    <strong>DOP No:</strong> <t t-esc="doc.dop_no"/>
-                                </td>
-                                <td><strong>Department:</strong>
-                                    <t t-esc="doc.department_id.name or ''"/></td>
-                            </tr>
-                            <tr>
-                                <td colspan="2"><strong>Consultant:</strong>
-                                    <t t-esc="doc.doctor_id.display_name or ''"/></td>
-                            </tr>
-                        </table>
-
-                        <h5>Vitals</h5>
-                        <table class="table table-bordered table-sm">
-                            <tr>
-                                <td>Respiratory Rate</td><td><t t-esc="doc.respiratory_rate"/></td>
-                                <td>Heart Rate</td><td><t t-esc="doc.heart_rate"/></td>
-                                <td>Pulse Rate</td><td><t t-esc="doc.pulse_rate"/></td>
-                            </tr>
-                            <tr>
-                                <td>Height</td><td><t t-esc="doc.height"/> cm</td>
-                                <td>Weight</td><td><t t-esc="doc.weight"/> kg</td>
-                                <td>BMI</td><td><t t-esc="doc.bmi"/></td>
-                            </tr>
-                            <tr>
-                                <td>BP</td><td><t t-esc="doc.bp"/></td>
-                                <td>Temp.</td><td><t t-esc="doc.temperature"/></td>
-                                <td>GRBS</td><td><t t-esc="doc.grbs"/></td>
-                            </tr>
-                        </table>
-
-                        <p><strong>Nutritional screening:</strong>
-                            <t t-esc="dict(doc._fields['nutritional_screening'].selection)
-                                       .get(doc.nutritional_screening, '')"/></p>
-
-                        <p><strong>Presenting complaints and duration:</strong></p>
-                        <p><t t-esc="doc.presenting_complaints or (doc.outpatient_id.chief_complaint if doc.outpatient_id else False) or (doc.inpatient_id.reason if doc.inpatient_id else False) or ''"/></p>
-
-                        <p><strong>Pain Assessment:</strong>
-                            <t t-esc="dict(doc._fields['pain_score'].selection)
-                                       .get(doc.pain_score, '')"/></p>
-
-                        <p><strong>Current Medication:</strong>
-                            <t t-esc="doc.current_medication or ''"/></p>
-                        <p><strong>Treatment History:</strong>
-                            <t t-esc="doc.treatment_history or ''"/></p>
-                        <p><strong>History of Allergy:</strong>
-                            <t t-esc="doc.patient_id.allergy_summary or 'NIL'"/></p>
-                        <p><strong>Investigations Recommended:</strong>
-                            <t t-esc="doc.investigations_recommended or ''"/></p>
-                        <p><strong>Diagnosis:</strong>
-                            <t t-esc="(doc.outpatient_id.provisional_diagnosis if doc.outpatient_id else False) or (doc.inpatient_id.reason if doc.inpatient_id else False) or ''"/></p>
 
                         <div style="page-break-before: always;"/>
 
-                        <h5>Care Plan Strategy</h5>
-                        <table class="table table-borderless">
-                            <tr>
-                                <td><strong>Curative:</strong> <t t-esc="doc.care_plan_curative"/></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Preventive:</strong> <t t-esc="doc.care_plan_preventive"/></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Rehabilitative:</strong> <t t-esc="doc.care_plan_rehabilitative"/></td>
-                            </tr>
-                        </table>
-                        <p><strong>Care plan with desired outcome:</strong>
-                            <t t-esc="doc.care_plan_outcome or ''"/></p>
+                        <div class="head">CARE PLAN STRATEGY</div>
+                        <table class="vitals"><tr>
+                            <td class="lbl">Curative</td><td class="vbox" style="width:22%;"><t t-out="doc.care_plan_curative or ''"/></td>
+                            <td class="lbl">&#160;Preventive</td><td class="vbox" style="width:22%;"><t t-out="doc.care_plan_preventive or ''"/></td>
+                            <td class="lbl">&#160;Rehabilitative</td><td class="vbox" style="width:22%;"><t t-out="doc.care_plan_rehabilitative or ''"/></td>
+                        </tr></table>
+                        <div style="margin-top:2mm;">Care plan with desired outcome:</div>
+                        <div class="val"><t t-out="doc.care_plan_outcome or ''"/></div>
 
-                        <h5>Medication Order</h5>
-                        <table class="table table-bordered table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Sl. No.</th><th>Medicine</th><th>Route</th>
-                                    <th>Dose</th><th>Time</th><th>Anupana</th><th>Duration</th>
-                                </tr>
-                            </thead>
+                        <div class="head center">Medication Order</div>
+                        <t t-set="presc_lines" t-value="doc.prescription_ids or (doc.inpatient_id.prescription_ids if is_ip else doc.outpatient_id.prescription_ids)"/>
+                        <table class="grid">
+                            <thead><tr>
+                                <th style="width:5%;">Sl. No.</th><th style="width:37%;">Medicine</th><th style="width:8%;">Route</th>
+                                <th style="width:8%;">Dose</th><th style="width:8%;">Time</th><th style="width:13%;">Anupana</th><th>Duration</th>
+                            </tr></thead>
                             <tbody>
-                                <t t-set="presc_lines" t-value="doc.prescription_ids or (doc.inpatient_id.prescription_ids if doc.assessment_type == 'inpatient' else doc.outpatient_id.prescription_ids)"/>
-                                <t t-foreach="presc_lines" t-as="line">
-                                    <tr>
-                                        <td><t t-esc="line_index + 1"/></td>
-                                        <td><t t-esc="line.medicine_id.name"/></td>
-                                        <td><t t-esc="line.route"/></td>
-                                        <td><t t-esc="line.no_intakes"/></td>
-                                        <td><t t-esc="line.time"/></td>
-                                        <td><t t-esc="line.anupanam"/></td>
-                                        <td><t t-esc="line.duration_days"/> days</td>
-                                    </tr>
-                                </t>
+                                <tr t-foreach="presc_lines" t-as="line">
+                                    <td class="center"><t t-out="line_index + 1"/></td>
+                                    <td><t t-out="line.medicine_id.name or ''"/></td>
+                                    <td class="center"><span t-field="line.route"/></td>
+                                    <td class="center"><t t-out="line.no_intakes or ''"/></td>
+                                    <td class="center"><span t-field="line.time"/></td>
+                                    <td><t t-out="line.anupanam or ''"/></td>
+                                    <td class="center"><t t-if="line.duration_days"><t t-out="line.duration_days"/> days</t></td>
+                                </tr>
+                                <tr t-foreach="range(max(0, 14 - len(presc_lines)))" t-as="blank"><td/><td/><td/><td/><td/><td/><td/></tr>
                             </tbody>
                         </table>
 
-                        <h5>Treatment Order</h5>
-                        <table class="table table-bordered table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Sl. No.</th><th>Procedure Name</th><th>Medicine(s)</th>
-                                    <th>Site / Frequency</th><th>Duration / Sessions</th><th>Instructions</th>
-                                </tr>
-                            </thead>
+                        <div class="head center" style="margin-top:5mm;">Treatment order</div>
+                        <t t-set="treatments" t-value="(doc.treatment_plan_ids or doc.inpatient_id.treatment_plan_ids) if is_ip else (doc.procedure_prescription_ids or doc.outpatient_id.procedure_prescription_ids)"/>
+                        <table class="grid">
+                            <thead><tr>
+                                <th style="width:5%;">Sl. No.</th><th style="width:30%;">Procedure Name</th><th style="width:15%;">Medicine(s)</th>
+                                <th style="width:10%;">Site / Location</th><th style="width:10%;">Duration</th><th>Precautions if any</th>
+                            </tr></thead>
                             <tbody>
-                                <t t-if="doc.assessment_type == 'inpatient'">
-                                    <t t-foreach="doc.treatment_plan_ids or doc.inpatient_id.treatment_plan_ids" t-as="tp">
-                                        <tr>
-                                            <td><t t-esc="tp_index + 1"/></td>
-                                            <td><t t-esc="tp.procedure_id.name"/></td>
-                                            <td>
-                                                <t t-foreach="tp.procedure_medicine_ids" t-as="pm">
-                                                    <t t-esc="pm.medicine_id.name"/><br/>
-                                                </t>
-                                            </td>
-                                            <td><t t-esc="tp.frequency"/></td>
-                                            <td><t t-esc="tp.no_of_sessions"/> sessions</td>
-                                            <td><t t-esc="tp.instructions"/></td>
-                                        </tr>
-                                    </t>
-                                </t>
-                                <t t-else="">
-                                    <t t-foreach="doc.procedure_prescription_ids or doc.outpatient_id.procedure_prescription_ids" t-as="proc">
-                                        <tr>
-                                            <td><t t-esc="proc_index + 1"/></td>
-                                            <td><t t-esc="proc.procedure_id.name"/></td>
-                                            <td>
-                                                <t t-foreach="proc.procedure_medicine_ids" t-as="pm">
-                                                    <t t-esc="pm.medicine_id.name"/><br/>
-                                                </t>
-                                            </td>
-                                            <td><t t-esc="proc.site_location"/></td>
-                                            <td><t t-esc="proc.no_of_sessions"/> sessions</td>
-                                            <td><t t-esc="proc.precautions"/></td>
-                                        </tr>
-                                    </t>
-                                </t>
+                                <tr t-foreach="treatments" t-as="tr">
+                                    <td class="center"><t t-out="tr_index + 1"/></td>
+                                    <td><t t-out="tr.procedure_id.name or ''"/></td>
+                                    <td><t t-out="', '.join(tr.procedure_medicine_ids.mapped('medicine_id.name'))"/></td>
+                                    <td><span t-if="is_ip" t-field="tr.frequency"/><t t-else="" t-out="tr.site_location or ''"/></td>
+                                    <td class="center"><t t-if="tr.no_of_sessions"><t t-out="tr.no_of_sessions"/> sessions</t></td>
+                                    <td><t t-out="(tr.instructions if is_ip else tr.precautions) or ''"/></td>
+                                </tr>
+                                <tr t-foreach="range(max(0, 6 - len(treatments)))" t-as="blank"><td/><td/><td/><td/><td/><td/></tr>
                             </tbody>
                         </table>
 
-                        <table class="table table-borderless mt-4">
-                            <tr>
-                                <td><strong>Date:</strong>
-                                    <t t-esc="doc.signoff_date"/></td>
-                                <td><strong>Time:</strong>
-                                    <t t-esc="doc.signoff_time"/></td>
-                            </tr>
-                            <tr>
-                                <td colspan="2">
-                                    <strong>Name and signature of the consultant:</strong><br/>
-                                    <span style="font-size: 1.1em; font-weight: bold;" t-esc="doc.consultant_signoff_id.name or ''"/><br/>
-                                    <t t-if="doc.consultant_signature">
-                                        <img t-att-src="image_data_uri(doc.consultant_signature)"
-                                             style="max-height: 60px; max-width: 220px; margin-top: 5px;"/>
-                                    </t>
-                                    <t t-else="">
-                                        <div style="border-bottom: 1px dotted #333; width: 220px; height: 35px; margin-top: 5px;"/>
-                                    </t>
-                                </td>
-                            </tr>
-                        </table>
+                        <table class="info" style="margin-top:6mm; width:60%;"><tr>
+                            <td class="lbl">Date:</td>
+                            <td class="fill" style="width:40%;"><t t-out="doc.signoff_date and doc.signoff_date.strftime('%d/%m/%Y') or ''"/></td>
+                            <td class="lbl">&#160;Time :</td>
+                            <td class="fill"><t t-out="doc.signoff_time or ''"/></td>
+                        </tr></table>
+                        <table class="info"><tr>
+                            <td class="lbl">Name and signature of the consultant :</td>
+                            <td class="fill">
+                                <t t-out="doc.consultant_signoff_id.name or ''"/>
+                                <img t-if="doc.consultant_signature" t-att-src="image_data_uri(doc.consultant_signature)" style="max-height:14mm; max-width:50mm; margin-left:4mm;"/>
+                            </td>
+                        </tr></table>
                     </div>
                 </t>
             </t>

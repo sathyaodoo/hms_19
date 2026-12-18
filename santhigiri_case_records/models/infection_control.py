@@ -6,12 +6,12 @@
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from _datetime import datetime
 
 KITCHEN_CHECKS = [
     ('general_cleanliness', 'General Cleanliness'),
     ('caps_gloves', 'Use of Caps, Gloves..etc'),
     ('handwash', 'Proper Handwash'),
-    ('utensils_cleaning', 'Cleaning of Utensils'),
     ('serving_hygiene', 'Hygiene of serving personnel'),
     ('fridge', 'Fridge inspection'),
     ('cooking_area', 'Hygiene of cooking area'),
@@ -35,8 +35,8 @@ class InfectionCapa(models.Model):
                        readonly=True, default=lambda self: _('New'))
     form_no = fields.Char(string='Form No', default='SAMC/IC/1',
                           readonly=True)
-    date = fields.Date(string='Date', required=True,
-                       default=fields.Date.context_today, tracking=True)
+    date = fields.Datetime(string='Date & Time', required=True,
+                           default=fields.Datetime.now, tracking=True)
     company_id = fields.Many2one('res.company', default=lambda self:
                                  self.env.company, readonly=True)
     line_ids = fields.One2many('santhigiri.infection.capa.line', 'capa_id',
@@ -75,9 +75,11 @@ class InfectionCapaLine(models.Model):
     implemented_by_id = fields.Many2one(
         'res.users', string='CAPA implemented by', readonly=True)
     implemented_at = fields.Datetime(string='Implemented on', readonly=True)
+    implemented_signature = fields.Binary(string='Implemented by Signature', attachment=True)
     verified_by_id = fields.Many2one(
         'res.users', string='CAPA verified by (ICN)', readonly=True)
     verified_at = fields.Datetime(string='Verified on', readonly=True)
+    verified_signature = fields.Binary(string='Verified by Signature', attachment=True)
 
     def action_mark_implemented(self):
         self.write({'implemented_by_id': self.env.user.id,
@@ -110,24 +112,21 @@ class KitchenChecklist(models.Model):
     general_cleanliness = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[0][1])
     caps_gloves = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[1][1])
     handwash = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[2][1])
-    utensils_cleaning = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[3][1])
-    serving_hygiene = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[4][1])
-    fridge = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[5][1])
-    cooking_area = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[6][1])
-    floors = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[7][1])
-    raw_storage = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[8][1])
-    expiry_check = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[9][1])
-    veg_storage = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[10][1])
-    veg_washing = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[11][1])
-    bmw_segregation = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[12][1])
-    remarks = fields.Text(string='Remarks')
+    serving_hygiene = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[3][1])
+    fridge = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[4][1])
+    cooking_area = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[5][1])
+    floors = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[6][1])
+    raw_storage = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[7][1])
+    expiry_check = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[8][1])
+    veg_storage = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[9][1])
+    veg_washing = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[10][1])
+    bmw_segregation = fields.Selection('_selection_yes_no', string=KITCHEN_CHECKS[10][1])
+    
 
-    checked_by_id = fields.Many2one('res.users', string='Checked by',
-                                    default=lambda self: self.env.user,
-                                    readonly=True)
-    verified_by_id = fields.Many2one('res.users', string='Verified by',
-                                     readonly=True)
-    verified_at = fields.Datetime(string='Verified on', readonly=True)
+    checked_by_id = fields.Many2one('res.users', string='Checked by',default=lambda self: self.env.user,)
+    checked_by_signature = fields.Binary(string='Signature', attachment=True)
+    verified_by_id = fields.Many2one('res.users', string='Verified by')
+    verified_signature = fields.Binary(string='Signature', attachment=True)
 
     @api.constrains('date', 'company_id')
     def _check_one_per_day(self):
@@ -140,8 +139,7 @@ class KitchenChecklist(models.Model):
                     'A kitchen checklist already exists for %s.', rec.date))
 
     def action_verify(self):
-        self.write({'verified_by_id': self.env.user.id,
-                    'verified_at': fields.Datetime.now()})
+        self.write({'verified_by_id': self.env.user.id})
 
     @api.model
     def _get_print_columns(self):

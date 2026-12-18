@@ -220,29 +220,77 @@
                             <field name="patient_id" options="{'no_create': True}" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
                             <field name="age"/>
                             <field name="gender"/>
+                            <field name="address"/>
+                            <field name="zip"/>
                         </group>
                         <group>
+                            <field name="form_no"/>
                             <field name="consent_at"/>
                             <field name="doctor_id" options="{'no_create': True}"/>
-                            <field name="form_no"/>
                         </group>
+                    </group>
+                    <group string="General Consent (Tick to Consent / Untick to Refuse)">
+                        <div colspan="2" class="w-100">
+                            <table class="table table-bordered table-sm mb-2">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px; text-align: center;">No.</th>
+                                        <th>Consent Declaration</th>
+                                        <th style="width: 90px; text-align: center;">Agree</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-center fw-bold">1</td>
+                                        <td>I ________________________ do hereby agree to undergo the consultation and examination by the doctors in this hospital and also agree to undergo /perform the treatments intimated by them for me.</td>
+                                        <td class="text-center"><field name="consent_treatment" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">2</td>
+                                        <td>I have fully understood the rules and regulations of the hospital which are displayed at the reception and do agree to follow the same.</td>
+                                        <td class="text-center"><field name="consent_rules" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">3</td>
+                                        <td>I agree not to create any damage to the resources &amp; equipments in this hospital and agree to pay compensation, if any such things happen.</td>
+                                        <td class="text-center"><field name="consent_no_damage" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">4</td>
+                                        <td>I do not use or promote any narcotic drugs, including alcohol and tobacco inside the hospital campus and will not misbehave with the staff and others in any means.</td>
+                                        <td class="text-center"><field name="consent_no_narcotics" nolabel="1"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center fw-bold">5</td>
+                                        <td>I do agree to pay the bill.</td>
+                                        <td class="text-center"><field name="consent_pay_bill" nolabel="1"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </group>
                     <group>
                         <group string="Patient">
-                            <field name="patient_signature" widget="signature"/>
+                            <field name="patient_id" string="Name" readonly="1"/>
+                            <field name="patient_signature" widget="signature" string="Signature"/>
                         </group>
                         <group string="Witness / Relative">
-                            <field name="witness_name"/>
-                            <field name="witness_signature" widget="signature"/>
+                            <field name="witness_name" string="Name"/>
+                            <field name="witness_signature" widget="signature" string="Signature"/>
                         </group>
                     </group>
-                    <group string="Translator (if applicable)">
+                    <group string="Declaration by the Translator (If applicable)">
+                        <div colspan="2" class="w-100">
+                            <p class="text-muted fst-italic small mb-2">
+                                I do hereby declare that I have translated the above content to the best of my knowledge and belief in a language understood by the patient/relative.
+                            </p>
+                        </div>
                         <group>
-                            <field name="translator_name"/>
-                            <field name="translator_at"/>
+                            <field name="translator_name" string="Name"/>
+                            <field name="translator_at" string="Date &amp; Time"/>
                         </group>
                         <group>
-                            <field name="translator_signature" widget="signature"/>
+                            <field name="translator_signature" widget="signature" string="Signature"/>
                         </group>
                     </group>
                 </sheet>

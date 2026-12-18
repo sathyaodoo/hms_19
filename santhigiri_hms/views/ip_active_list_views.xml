@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- IP Active List: currently admitted patients -->
+    <record id="view_ip_active_list" model="ir.ui.view">
+        <field name="name">hospital.inpatient.ip.active.list</field>
+        <field name="model">hospital.inpatient</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="IP Active List" create="0">
+                <header>
+                    <button name="action_print_ip_active_list" type="object" string="Print"
+                            icon="fa-print" class="btn-primary" display="always"/>
+                </header>
+                <field name="name" string="IP No"/>
+                <field name="uhid_no" string="UHID"/>
+                <field name="patient_id" string="Patient Name"/>
+                <field name="patient_age"/>
+                <field name="patient_gender"/>
+                <field name="room_id" string="Room No"/>
+                <field name="bed_id"/>
+                <field name="ward_id"/>
+                <field name="attending_doctor_id" string="Consultant"/>
+                <field name="department_id"/>
+                <field name="patient_category"/>
+                <field name="hosp_date"/>
+                <field name="admit_days"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ip_active_list" model="ir.actions.act_window">
+        <field name="name">IP Active List</field>
+        <field name="res_model">hospital.inpatient</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_ip_active_list"/>
+        <field name="domain">[('state', 'in', ['admit', 'invoice'])]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <!-- Button on the Inpatient list to open the IP Active List -->
+    <record id="view_inpatient_tree_ip_active_button" model="ir.ui.view">
+        <field name="name">hospital.inpatient.tree.ip.active.button</field>
+        <field name="model">hospital.inpatient</field>
+        <field name="inherit_id" ref="base_hospital_management.hospital_inpatient_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="%(action_ip_active_list)d" type="action" string="IP Active List"
+                            icon="fa-bed" class="btn-primary" display="always"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- IP List (Date / Month / Year) -->
+    <record id="view_hospital_ip_list_wizard_form" model="ir.ui.view">
+        <field name="name">hospital.ip.list.wizard.form</field>
+        <field name="model">hospital.ip.list.wizard</field>
+        <field name="arch" type="xml">
+            <form string="IP List">
+                <group>
+                    <field name="period" widget="radio" options="{'horizontal': true}"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print"
+                            icon="fa-print" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hospital_ip_list_wizard" model="ir.actions.act_window">
+        <field name="name">IP List (Date / Month / Year)</field>
+        <field name="res_model">hospital.ip.list.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_hospital_ip_list_wizard"
+              name="IP List (Date / Month / Year)"
+              parent="base_hospital_management.hospital_report"
+              action="action_hospital_ip_list_wizard"
+              sequence="21"/>
+</odoo>

@@ -29,9 +29,9 @@
                             <field name="assessment_type" widget="radio" options="{'horizontal': true}"/>
                             <field name="outpatient_id" invisible="assessment_type != 'outpatient'" options="{'no_create': True}"/>
                             <field name="inpatient_id" invisible="assessment_type != 'inpatient'" options="{'no_create': True}"/>
-                            <field name="patient_id" required="1" options="{'no_create': True}"/>
-                            <field name="patient_seq" readonly="1"/>
-                            <field name="uhid_no" readonly="1"/>
+                            <field name="patient_id" required="1" options="{'no_create': True}" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
+                            <field name="patient_seq"/>
+                            <field name="uhid_no"/>
                             <field name="cop_no" invisible="assessment_type != 'outpatient'" readonly="1"/>
                             <field name="dop_no" invisible="assessment_type != 'outpatient'" readonly="1"/>
                             <field name="ip_no" invisible="assessment_type != 'inpatient'" readonly="1"/>
@@ -68,7 +68,7 @@
 
                     <group>
                         <field name="nutritional_screening" widget="radio"/>
-                        <field name="pain_score" widget="radio"/>
+                        <field name="pain_score" widget="pain_scale"/>
                     </group>
 
                     <group string="Clinical Notes">

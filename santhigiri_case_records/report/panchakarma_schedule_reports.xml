@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_panchakarma_schedule_female" model="ir.actions.report">
+        <field name="name">Female Panchakarma Schedule</field>
+        <field name="model">santhigiri.panchakarma.schedule</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_panchakarma_schedule_female</field>
+        <field name="report_file">santhigiri_case_records.report_panchakarma_schedule_female</field>
+        <field name="print_report_name">'Female Panchakarma Schedule'</field>
+        <field name="binding_model_id" ref="model_santhigiri_panchakarma_schedule"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet_landscape"/>
+    </record>
+
+    <record id="action_report_panchakarma_schedule_male" model="ir.actions.report">
+        <field name="name">Male Panchakarma Schedule</field>
+        <field name="model">santhigiri.panchakarma.schedule</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_case_records.report_panchakarma_schedule_male</field>
+        <field name="report_file">santhigiri_case_records.report_panchakarma_schedule_male</field>
+        <field name="print_report_name">'Male Panchakarma Schedule'</field>
+        <field name="binding_model_id" ref="model_santhigiri_panchakarma_schedule"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_case_sheet_landscape"/>
+    </record>
+
+    <template id="report_panchakarma_schedule_body">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <t t-call="santhigiri_case_records.report_styles"/>
+                <style>
+                    .pks th, .pks td { font-size: 7.6pt; padding: 0.8mm 1mm !important; }
+                    .pks td { height: 9mm; }
+                </style>
+                <t t-set="o" t-value="docs[:1]"/>
+                <t t-set="lines" t-value="docs._get_print_lines(gender)"/>
+                <div class="cr-page">
+                    <t t-call="santhigiri_case_records.report_header"/>
+                    <table class="cr-grid pks">
+                        <thead><tr>
+                            <th style="width:3%;">Sl. No</th>
+                            <th style="width:10%;">Patient Name</th>
+                            <th style="width:6%;">Age / Gender</th>
+                            <th style="width:7%;">UHID No.</th>
+                            <th style="width:4.5%;">Room No.</th>
+                            <th style="width:4.5%;">Bed No.</th>
+                            <th style="width:7%;">Time (From - To)</th>
+                            <th style="width:9%;">Procedure</th>
+                            <th style="width:9%;">Medicine</th>
+                            <th style="width:5%;">Duration</th>
+                            <th style="width:6%;">Location</th>
+                            <th style="width:8%;">Notes</th>
+                            <th style="width:6%;">Treatment Room</th>
+                            <th>Name &amp; Signature of Therapist</th>
+                            <th style="width:8%;">Name &amp; Signature of Consultant</th>
+                        </tr></thead>
+                        <tbody>
+                            <t t-foreach="lines" t-as="l">
+                                <t t-set="s" t-value="l.schedule_id"/>
+                                <tr>
+                                    <td class="cr-c" t-out="l_index + 1"/>
+                                    <td t-out="s.patient_id.name or ''"/>
+                                    <td class="cr-c"><t t-out="s.age or ''"/> / <t t-out="s._sel_label('gender')"/></td>
+                                    <td t-out="s.uhid_no or ''"/>
+                                    <td class="cr-c" t-out="s.room_id.name or ''"/>
+                                    <td class="cr-c" t-out="s.bed_id.name or ''"/>
+                                    <td class="cr-c"><t t-out="s._fmt_float_time(l.time_from)"/> - <t t-out="s._fmt_float_time(l.time_to)"/></td>
+                                    <td t-out="l.procedure_id.name or ''"/>
+                                    <td t-out="l.medicine_id.name or ''"/>
+                                    <td t-out="l.duration or ''"/>
+                                    <td t-out="l.location or ''"/>
+                                    <td class="cr-pre" t-out="l.notes or ''"/>
+                                    <td t-out="l.treatment_room_id.name or ''"/>
+                                    <td><t t-out="l.therapist_id.name or ''"/> <img t-if="l.therapist_signature" t-att-src="image_data_uri(l.therapist_signature)" style="max-height:10mm;"/></td>
+                                    <td><t t-out="s.consultant_id.name or ''"/> <img t-if="l.consultant_signature" t-att-src="image_data_uri(l.consultant_signature)" style="max-height:10mm;"/></td>
+                                </tr>
+                            </t>
+                            <tr t-if="not lines"><td colspan="15" class="cr-c">No <t t-out="gender_label"/> patients in the selected schedules.</td></tr>
+                        </tbody>
+                    </table>
+                    <t t-set="footer_one_line" t-value="True"/>
+                    <t t-call="santhigiri_case_records.report_footer"/>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_panchakarma_schedule_female">
+        <t t-set="gender" t-value="'female'"/>
+        <t t-set="gender_label" t-value="'Female'"/>
+        <t t-set="title" t-value="'Female Panchakarma Schedule'"/>
+        <t t-call="santhigiri_case_records.report_panchakarma_schedule_body"/>
+    </template>
+
+    <template id="report_panchakarma_schedule_male">
+        <t t-set="gender" t-value="'male'"/>
+        <t t-set="gender_label" t-value="'Male'"/>
+        <t t-set="title" t-value="'Male Panchakarma Schedule'"/>
+        <t t-call="santhigiri_case_records.report_panchakarma_schedule_body"/>
+    </template>
+</odoo>

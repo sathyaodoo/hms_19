@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="santhigiri_hms.PainScaleField">
+        <div class="d-flex flex-wrap gap-2">
+            <t t-foreach="options" t-as="option" t-key="option[0]">
+                <button type="button" class="btn btn-light border d-flex flex-column align-items-center p-1"
+                        t-att-class="{'border-primary border-2 bg-primary-subtle': value === option[0]}"
+                        t-att-disabled="props.readonly" t-att-title="option[1]"
+                        t-on-click="() => this.select(option[0])">
+                    <img t-attf-src="/santhigiri_hms/static/src/img/pain_{{option[0]}}.svg" width="40" height="40" alt=""/>
+                    <small t-esc="option[1]"/>
+                </button>
+            </t>
+        </div>
+    </t>
+</templates>

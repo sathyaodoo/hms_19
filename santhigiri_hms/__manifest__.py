@@ -47,6 +47,8 @@
         'views/hospital_prescription_views.xml',
         'views/hospital_outpatient_views.xml',
         'views/hospital_inpatient_views.xml',
+        'reports/ip_list_report.xml',
+        'views/ip_active_list_views.xml',
         'views/hospital_casualty_views.xml',
         'views/hospital_procedure_views.xml',
         'views/hospital_procedure_schedule_views.xml',
@@ -81,6 +83,7 @@
         'reports/form_c_report.xml',
         'reports/ncism_reports.xml',
         'reports/santhigiri_custom_reports.xml',
+        'reports/pain_scale_template.xml',
         'reports/report_assessment.xml',
         'reports/lab_test_datewise_report.xml',
         'reports/reassessment_report.xml',
@@ -93,6 +96,11 @@
             #'santhigiri_hms/static/src/css/patient_portal.css',
         #],
     #},
+    'assets': {
+        'web.assets_backend': [
+            'santhigiri_hms/static/src/pain_scale/*',
+        ],
+    },
     'installable': True,
     'application': False,
     'license': 'LGPL-3',

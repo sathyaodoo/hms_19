@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_pain_scale">
+        <table style="border-collapse: collapse;">
+            <tr>
+                <t t-foreach="doc._fields['pain_score'].selection" t-as="option">
+                    <td t-attf-style="text-align: center; padding: 2px 6px; font-size: 8pt; {{ 'border: 2px solid #00704a; border-radius: 6px; font-weight: bold;' if doc.pain_score == option[0] else '' }}">
+                        <img t-attf-src="/santhigiri_hms/static/src/img/pain_{{ option[0] }}.svg" style="width: 34px; height: 34px;"/>
+                        <div t-out="option[1]"/>
+                    </td>
+                </t>
+            </tr>
+        </table>
+    </template>
+</odoo>

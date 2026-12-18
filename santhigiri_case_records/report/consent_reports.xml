@@ -236,11 +236,11 @@
                             <td class="cr-fill" t-out="o.doctor_id.name or ''"/>
                         </tr></table>
                         <div class="cs-body">
-                            <p>I <span class="cs-blank" style="min-width:55mm;" t-out="p.name or ''"/> do hereby agree to undergo the consultation and examination by the doctors in this hospital and also agree to undergo /perform the treatments intimated by them for me.</p>
-                            <p>I have fully understood the rules and regulations of the hospital which are displayed at the reception and do agree to follow the same.</p>
-                            <p>I agree not to create any damage to the resources &amp; equipments in this hospital and agree to pay compensation, if any such things happen.</p>
-                            <p>I do not use or promote any narcotic drugs, including alcohol and tobacco inside the hospital campus and will not misbehave with the staff and others in any means.</p>
-                            <p>I do agree to pay the bill.</p>
+                            <p t-att-class="None if o.consent_treatment else 'cs-refused'">I <span class="cs-blank" style="min-width:55mm;" t-out="p.name or ''"/> do hereby agree to undergo the consultation and examination by the doctors in this hospital and also agree to undergo /perform the treatments intimated by them for me.</p>
+                            <p t-att-class="None if o.consent_rules else 'cs-refused'">I have fully understood the rules and regulations of the hospital which are displayed at the reception and do agree to follow the same.</p>
+                            <p t-att-class="None if o.consent_no_damage else 'cs-refused'">I agree not to create any damage to the resources &amp; equipments in this hospital and agree to pay compensation, if any such things happen.</p>
+                            <p t-att-class="None if o.consent_no_narcotics else 'cs-refused'">I do not use or promote any narcotic drugs, including alcohol and tobacco inside the hospital campus and will not misbehave with the staff and others in any means.</p>
+                            <p t-att-class="None if o.consent_pay_bill else 'cs-refused'">I do agree to pay the bill.</p>
                         </div>
                         <table class="cr-info cs-sign" style="margin-top:6mm;">
                             <tr><td class="cr-lbl" style="width:42%;">Name and Signature of the patient :</td>
@@ -250,7 +250,7 @@
                         </table>
                         <div class="cs-body" style="margin-top:12mm;">
                             <div>Declaration by the Translator (If applicable)</div>
-                            <p>I do hereby declare that I have translated the above content to the best of my knowledge and belief.</p>
+                            <p>I do hereby declare that I have translated the above content to the best of my knowledge and belief in a language understood by the patient/relative.</p>
                         </div>
                         <table class="cr-info cs-sign">
                             <tr><td class="cr-lbl" style="width:42%;">Name &amp; Signature of the Translator :</td>
