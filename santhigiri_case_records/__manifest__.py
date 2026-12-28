@@ -45,6 +45,8 @@ Every form has a Print button that follows the hospital paper format.
         'views/consent_views.xml',
         'views/panchakarma_assessment_views.xml',
         'views/panchakarma_schedule_views.xml',
+        'views/treatment_order_views.xml',
+        'views/medication_order_views.xml',
         'views/menus.xml',
     ],
     'installable': True,

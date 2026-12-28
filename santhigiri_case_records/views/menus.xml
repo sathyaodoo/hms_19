@@ -67,6 +67,12 @@
     <menuitem id="menu_ip_panchakarma_schedule" name="Panchakarma Schedule"
               parent="menu_ip_case_sheet" sequence="15"
               action="action_panchakarma_schedule"/>
+    <menuitem id="menu_ip_treatment_order" name="Treatment Order"
+              parent="menu_ip_case_sheet" sequence="16"
+              action="action_treatment_order"/>
+    <menuitem id="menu_ip_medication_order" name="Medication Order"
+              parent="menu_ip_case_sheet" sequence="17"
+              action="action_medication_order"/>
 
     <!-- All Initial Assessments (OP and IP together) -->
     <menuitem id="menu_all_initial_assessment" name="All Initial Assessments"
