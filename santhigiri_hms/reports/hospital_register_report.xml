@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_hospital_register" model="report.paperformat">
+        <field name="name">Hospital Register (A4 Landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">9</field>
+        <field name="margin_bottom">9</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_hospital_register" model="ir.actions.report">
+        <field name="name">Hospital Register</field>
+        <field name="model">hospital.register.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">santhigiri_hms.report_hospital_register</field>
+        <field name="report_file">santhigiri_hms.report_hospital_register</field>
+        <field name="paperformat_id" ref="paperformat_hospital_register"/>
+    </record>
+
+    <template id="report_hospital_register">
+        <t t-call="web.basic_layout">
+            <div class="page" style="font-family: Calibri, Carlito, Arial, sans-serif;">
+                <table class="o_ignore_layout_styling" style="width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed;">
+                    <colgroup><col t-foreach="widths" t-as="w" t-attf-style="width: {{ w }}%"/></colgroup>
+                    <tr t-foreach="banner" t-as="line" t-att-style="'height: %spt' % line['height']">
+                        <td t-foreach="line['cells']" t-as="c" t-att-colspan="c['cols']" t-att-rowspan="c.get('rows', 1)"
+                            t-att-style="c['css']" t-out="c['text']"/>
+                    </tr>
+                    <tr t-att-style="'height: %spt' % spacer"><td t-att-colspan="len(widths)" style="border: 0;"/></tr>
+                </table>
+                <table class="o_ignore_layout_styling" style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                    <colgroup><col t-foreach="widths" t-as="w" t-attf-style="width: {{ w }}%"/></colgroup>
+                    <thead>
+                        <tr t-att-style="'height: %spt' % head_height">
+                            <th t-foreach="head" t-as="c" t-att-style="c[1]" t-out="c[0]"/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="body" t-as="row" t-att-style="'height: %spt; page-break-inside: avoid;' % row_height">
+                            <td t-foreach="row" t-as="c" t-att-style="c[1]" t-out="c[0]"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <t t-if="summary">
+                    <div style="page-break-before: always;"/>
+                    <div t-att-style="summary['title_css']" t-out="summary['title']"/>
+                    <table t-foreach="summary['tables']" t-as="table" class="o_ignore_layout_styling"
+                           style="border-collapse: collapse; table-layout: fixed; margin-top: 15pt;">
+                        <colgroup><col t-foreach="table['widths']" t-as="w" t-att-style="'width: %spt' % w"/></colgroup>
+                        <tr><th t-foreach="table['head']" t-as="c" t-att-style="c[1]" t-out="c[0]"/></tr>
+                        <tr t-foreach="table['rows']" t-as="row">
+                            <td t-foreach="row" t-as="c" t-att-style="c[1]" t-out="c[0]"/>
+                        </tr>
+                    </table>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -46,3 +46,5 @@ from . import ip_list_wizard
 from . import ip_reassessment
 from . import medication_chart
 from . import mrd_maintenance
+from . import hospital_register
+from . import hospital_diagnosis

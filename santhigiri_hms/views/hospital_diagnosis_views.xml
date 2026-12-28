@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hospital_diagnosis_list" model="ir.ui.view">
+        <field name="name">hospital.diagnosis.list</field>
+        <field name="model">hospital.diagnosis</field>
+        <field name="arch" type="xml">
+            <list string="Diagnosis" editable="bottom">
+                <field name="sequence"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hospital_diagnosis" model="ir.actions.act_window">
+        <field name="name">Diagnosis</field>
+        <field name="res_model">hospital.diagnosis</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_config_diagnosis" name="Diagnosis"
+              parent="base_hospital_management.hospital_menu_configuration"
+              action="action_hospital_diagnosis"
+              sequence="21"
+              groups="base_hospital_management.base_hospital_management_group_manager,santhigiri_hms.group_rmo,base_hospital_management.base_hospital_management_group_doctor"/>
+</odoo>

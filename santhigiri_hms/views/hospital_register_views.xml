@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_patient_tree_annual_no" model="ir.ui.view">
+        <field name="name">res.partner.patient.tree.annual.no</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="view_partner_patient_tree_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='uhid_no']" position="after">
+                <field name="annual_no"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_patient_form_annual_no" model="ir.ui.view">
+        <field name="name">res.partner.patient.form.annual.no</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="view_partner_patient_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='uhid_no']" position="after">
+                <field name="annual_no" placeholder="Annual No."/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_outpatient_list_annual_no" model="ir.ui.view">
+        <field name="name">hospital.outpatient.list.annual.no</field>
+        <field name="model">hospital.outpatient</field>
+        <field name="inherit_id" ref="view_outpatient_list_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='uhid_no']" position="after">
+                <field name="annual_no"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_outpatient_form_annual_no" model="ir.ui.view">
+        <field name="name">hospital.outpatient.form.annual.no</field>
+        <field name="model">hospital.outpatient</field>
+        <field name="inherit_id" ref="view_outpatient_form_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='patient_id']" position="attributes">
+                <attribute name="context">{'form_view_ref': 'base_hospital_management.res_partner_view_form'}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='uhid_no']" position="after">
+                <field name="annual_no"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_inpatient_tree_annual_no" model="ir.ui.view">
+        <field name="name">hospital.inpatient.tree.annual.no</field>
+        <field name="model">hospital.inpatient</field>
+        <field name="inherit_id" ref="view_inpatient_tree_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='uhid_no']" position="after">
+                <field name="annual_no"/>
+                <field name="dip_no"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_inpatient_form_annual_no" model="ir.ui.view">
+        <field name="name">hospital.inpatient.form.annual.no</field>
+        <field name="model">hospital.inpatient</field>
+        <field name="inherit_id" ref="view_inpatient_form_santhigiri"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='uhid_no']" position="after">
+                <field name="annual_no"/>
+                <field name="dip_no"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hospital_register_wizard_form" model="ir.ui.view">
+        <field name="name">hospital.register.wizard.form</field>
+        <field name="model">hospital.register.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Register">
+                <group>
+                    <field name="register_type" invisible="1"/>
+                    <field name="department_id" options="{'no_create': True}"
+                           invisible="register_type not in ('dept_op', 'dept_ip')"
+                           required="register_type in ('dept_op', 'dept_ip')"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print"
+                            icon="fa-print" class="btn-primary"/>
+                    <button name="action_export_excel" type="object" string="Export to Excel"
+                            icon="fa-file-excel-o" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_register_central_op" model="ir.actions.act_window">
+        <field name="name">Central OP Register</field>
+        <field name="res_model">hospital.register.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_register_type': 'central_op'}</field>
+    </record>
+    <record id="action_register_dept_op" model="ir.actions.act_window">
+        <field name="name">Department OP Register</field>
+        <field name="res_model">hospital.register.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_register_type': 'dept_op'}</field>
+    </record>
+    <record id="action_register_central_ip" model="ir.actions.act_window">
+        <field name="name">Central IP Register (Patient Register)</field>
+        <field name="res_model">hospital.register.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_register_type': 'central_ip'}</field>
+    </record>
+    <record id="action_register_dept_ip" model="ir.actions.act_window">
+        <field name="name">Department IP Register (DIP)</field>
+        <field name="res_model">hospital.register.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_register_type': 'dept_ip'}</field>
+    </record>
+
+    <menuitem id="menu_registers_root" name="Registers"
+              parent="base_hospital_management.hospital_menu_root" sequence="95"/>
+    <menuitem id="menu_register_central_op" name="Central OP Register"
+              parent="menu_registers_root" action="action_register_central_op" sequence="1"/>
+    <menuitem id="menu_register_dept_op" name="Department OP Register"
+              parent="menu_registers_root" action="action_register_dept_op" sequence="2"/>
+    <menuitem id="menu_register_central_ip" name="Central IP Register (Patient Register)"
+              parent="menu_registers_root" action="action_register_central_ip" sequence="3"/>
+    <menuitem id="menu_register_dept_ip" name="Department IP Register (DIP)"
+              parent="menu_registers_root" action="action_register_dept_ip" sequence="4"/>
+    <menuitem id="menu_register_ip_active_list" name="IP Active List"
+              parent="menu_registers_root" action="action_ip_active_list" sequence="5"/>
+</odoo>

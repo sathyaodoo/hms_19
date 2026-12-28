@@ -11,6 +11,7 @@
                     <button name="action_print_ip_active_list" type="object" string="Print"
                             icon="fa-print" class="btn-primary" display="always"/>
                 </header>
+                <field name="annual_no"/>
                 <field name="name" string="IP No"/>
                 <field name="uhid_no" string="UHID"/>
                 <field name="patient_id" string="Patient Name"/>
@@ -22,6 +23,7 @@
                 <field name="attending_doctor_id" string="Consultant"/>
                 <field name="department_id"/>
                 <field name="patient_category"/>
+                <field name="diagnosis"/>
                 <field name="hosp_date"/>
                 <field name="admit_days"/>
             </list>

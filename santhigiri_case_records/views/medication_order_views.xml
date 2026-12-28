@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medication_order_form" model="ir.ui.view">
+        <field name="name">santhigiri.medication.order.form</field>
+        <field name="model">santhigiri.medication.order</field>
+        <field name="arch" type="xml">
+            <form string="Medication Order">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="inpatient_id" options="{'no_create': True}"/>
+                            <field name="patient_id" context="{'form_view_ref': 'base_hospital_management.res_partner_view_form'}"/>
+                            <field name="uhid_no"/>
+                            <field name="ip_no"/>
+                        </group>
+                        <group>
+                            <field name="form_no"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="order_datetime"/>
+                            <field name="medicine_id" options="{'no_create': True}"/>
+                            <field name="route"/>
+                            <field name="site"/>
+                            <field name="dose"/>
+                            <field name="time"/>
+                            <field name="anupana"/>
+                            <field name="remarks"/>
+                            <field name="doctor_id" options="{'no_create': True}"/>
+                            <field name="doctor_signature" widget="signature"
+                                   options="{'full_name': 'doctor_id', 'size': [0, 40]}"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_medication_order_list" model="ir.ui.view">
+        <field name="name">santhigiri.medication.order.list</field>
+        <field name="model">santhigiri.medication.order</field>
+        <field name="arch" type="xml">
+            <list string="Medication Order">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="uhid_no"/>
+                <field name="ip_no"/>
+                <field name="age"/>
+                <field name="gender"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_medication_order" model="ir.actions.act_window">
+        <field name="name">Medication Order</field>
+        <field name="res_model">santhigiri.medication.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

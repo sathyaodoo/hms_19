@@ -85,5 +85,17 @@
             <field name="prefix">PKS/</field>
             <field name="padding">4</field>
         </record>
+        <record id="seq_treatment_order" model="ir.sequence">
+            <field name="name">Treatment Procedure Order</field>
+            <field name="code">santhigiri.treatment.order</field>
+            <field name="prefix">TPO/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_medication_order" model="ir.sequence">
+            <field name="name">Medication Order</field>
+            <field name="code">santhigiri.medication.order</field>
+            <field name="prefix">MO/</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

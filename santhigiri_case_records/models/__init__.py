@@ -12,3 +12,5 @@ from . import patient_education
 from . import consent
 from . import panchakarma_assessment
 from . import panchakarma_schedule
+from . import treatment_order
+from . import medication_order
